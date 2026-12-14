@@ -24,7 +24,7 @@ Once this repository has been published and accepted into Community Applications
 1. Open **Apps**, search for **Apex AI Network Analyzer**, and select **Install**.
 2. Keep the Web UI mapping at `18420/tcp` and syslog at `15514/udp`, or change only the host-side ports.
 3. Keep AppData at `/mnt/user/appdata/apex-ai-network-analyzer`, mapped to `/app/data`.
-4. Replace `[IP]` in `OLLAMA_URL` with the address or hostname of your Ollama server. Do not leave that placeholder unchanged.
+4. Enter the full URL of your Ollama server in `OLLAMA_URL`, including the scheme and port (normally `11434`). This required field starts blank; use an address reachable from the analyzer container.
 5. Keep the model tag identical to the model installed in Ollama. Credentials for MaxMind and OPNsense are optional and initially blank.
 6. Apply the template and open **WebUI**. Confirm listener readiness and Ollama connectivity.
 
@@ -49,7 +49,7 @@ Then open **Docker -> Add Container**, select the user template, and configure i
 On a Linux Docker host, after the first image has been published:
 
 ```sh
-git clone https://github.com/cybertekdynamic/apex-ai-network-analyzer.git
+git clone https://github.com/cybertekdynamic/apex-ai-network-analyzer
 cd apex-ai-network-analyzer
 mkdir -p data
 sudo chown 99:100 data
@@ -133,9 +133,16 @@ RFC1918/local addresses, protected inventory, the configured firewall, device-ma
 
 Back up the complete AppData directory before upgrading. Existing saved assets, labels, credentials, and settings are preserved. See [UPGRADE.md](./UPGRADE.md) for migration precautions and [GUIDE.md](./GUIDE.md) for the full configuration/API reference.
 
+## Maintainer & Support
+
+- Website: [Cybertek Dynamics LLC](https://cybertekdynamics.com)
+- Unraid Support Forum: [Apex AI Network Analyzer support thread](https://forums.unraid.net/topic/201613-support-cybertek-dynamics-apex-ai-network-analyzer/)
+- Bug reports: [GitHub Issues](https://github.com/cybertekdynamic/apex-ai-network-analyzer/issues)
+- Support / Donate: [Support Apex AI Network Analyzer development](https://buy.stripe.com/8x24gA1ana1K8dH9dKgbm00)
+
 ## Publishing checklist
 
-1. Create the public GitHub repository `cybertekdynamic/apex-ai-network-analyzer`. Choose an appropriate project license before distributing the project as open source; this preparation does not assign one.
+1. Make sure the [GitHub repository](https://github.com/cybertekdynamic/apex-ai-network-analyzer) is public and the [MIT license](./LICENSE) and [CA maintainer profile](./ca_profile.xml) are at its root.
 2. Push `main`. The [Docker workflow](./.github/workflows/docker-publish.yml) uses `GITHUB_TOKEN` with `packages: write` to build `linux/amd64` and publish `:latest`.
 3. After the first successful build, set the GHCR package visibility to **Public** in its package settings. Verify a pull without registry credentials before announcing the image or submitting to CA.
 4. Push a version tag such as `v1.0.0` to publish `:1.0.0`, `:1.0`, and `:1`. Tag builds do not move `:latest`; `main` does.
@@ -146,7 +153,7 @@ For local verification:
 ```sh
 python -m pip install -r requirements.txt
 python -m py_compile main.py
-python -c "import xml.etree.ElementTree as ET; ET.parse('unraid/apex-ai-network-analyzer.xml'); print('XML valid')"
+python -c "import xml.etree.ElementTree as ET; ET.parse('ca_profile.xml'); ET.parse('unraid/apex-ai-network-analyzer.xml'); print('Both XML files are valid')"
 python -m unittest discover -s tests -q
 ```
 

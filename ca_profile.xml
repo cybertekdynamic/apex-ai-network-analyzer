@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Maintainer>
+  <Icon>https://raw.githubusercontent.com/cybertekdynamic/apex-ai-network-analyzer/main/unraid/icon.png</Icon>
+  <Profile>Cybertek Dynamics LLC builds self-hosted network security, automation, and local AI tools for Unraid and homelab environments.</Profile>
+  <WebPage>https://cybertekdynamics.com</WebPage>
+  <Support>https://forums.unraid.net/topic/201613-support-cybertek-dynamics-apex-ai-network-analyzer/</Support>
+  <DonateText>Support Apex AI Network Analyzer development</DonateText>
+  <DonateLink>https://buy.stripe.com/8x24gA1ana1K8dH9dKgbm00</DonateLink>
+</Maintainer>

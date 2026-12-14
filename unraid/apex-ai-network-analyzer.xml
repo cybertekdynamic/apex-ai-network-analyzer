@@ -8,16 +8,18 @@
   <Privileged>false</Privileged>
   <Category>Security: Network:Management Tools:Status:Web</Category>
   <WebUI>http://[IP]:[PORT:18420]/</WebUI>
-  <Support>https://github.com/cybertekdynamic/apex-ai-network-analyzer/issues</Support>
+  <Support>https://forums.unraid.net/topic/201613-support-cybertek-dynamics-apex-ai-network-analyzer/</Support>
   <Project>https://github.com/cybertekdynamic/apex-ai-network-analyzer</Project>
   <TemplateURL>https://raw.githubusercontent.com/cybertekdynamic/apex-ai-network-analyzer/main/unraid/apex-ai-network-analyzer.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/cybertekdynamic/apex-ai-network-analyzer/main/unraid/icon.png</Icon>
+  <DonateText>Support Apex AI Network Analyzer development</DonateText>
+  <DonateLink>https://buy.stripe.com/8x24gA1ana1K8dH9dKgbm00</DonateLink>
   <Overview>Collect OPNsense, Suricata EVE, switch, server and application syslog over UDP. Analyze findings with your own Ollama server, review an offline threat map, group repeated alerts, and optionally enrich public addresses with MaxMind GeoLite2. Optional firewall response remains disabled until configured. The dashboard has no built-in authentication: use a trusted management network or an authenticated reverse proxy.</Overview>
-  <Requires>An amd64 Unraid host and persistent AppData writable by UID 99 and GID 100. AI features require a reachable Ollama server with the selected model already installed. Replace [IP] in OLLAMA_URL with the Ollama server address. Allow trusted log sources to reach UDP port 15514. MaxMind and firewall credentials are optional and must be supplied at runtime.</Requires>
+  <Requires>An amd64 Unraid host and persistent AppData writable by UID 99 and GID 100. For AI features, set OLLAMA_URL to a reachable Ollama server with the selected model installed. Allow trusted log sources to reach UDP port 15514. MaxMind and firewall credentials are optional and must be supplied at runtime.</Requires>
   <Config Name="Web UI" Target="18420" Default="18420" Mode="tcp" Description="Dashboard and REST API. Restrict access to trusted administrators; no built-in authentication." Type="Port" Display="always" Required="true" Mask="false">18420</Config>
   <Config Name="Syslog / Suricata EVE" Target="15514" Default="15514" Mode="udp" Description="UDP syslog and Suricata EVE receiver. Point trusted log senders to this host port." Type="Port" Display="always" Required="true" Mask="false">15514</Config>
   <Config Name="AppData" Target="/app/data" Default="/mnt/user/appdata/apex-ai-network-analyzer" Mode="rw" Description="Persistent SQLite database, settings, GeoIP databases and feeds. Must be writable by UID 99 and GID 100." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/apex-ai-network-analyzer</Config>
-  <Config Name="OLLAMA_URL" Target="OLLAMA_URL" Default="http://[IP]:11434" Mode="" Description="Replace [IP] with your Ollama server address, reachable from inside this container." Type="Variable" Display="always" Required="true" Mask="false">http://[IP]:11434</Config>
+  <Config Name="OLLAMA_URL" Target="OLLAMA_URL" Default="" Mode="" Description="Enter the full Ollama server URL, including scheme and port (normally 11434). It must be reachable from inside this container." Type="Variable" Display="always" Required="true" Mask="false"/>
   <Config Name="OLLAMA_MODEL" Target="OLLAMA_MODEL" Default="hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q4_K_M-GGUF:Q4_K_M" Mode="" Description="Exact installed Ollama model tag. Pull this model on the Ollama server before enabling AI triage." Type="Variable" Display="always" Required="true" Mask="false">hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q4_K_M-GGUF:Q4_K_M</Config>
   <Config Name="OLLAMA_NUM_CTX" Target="OLLAMA_NUM_CTX" Default="8192" Mode="" Description="Requested model context window. Larger contexts require additional Ollama memory." Type="Variable" Display="always" Required="true" Mask="false">8192</Config>
   <Config Name="TZ" Target="TZ" Default="America/Chicago" Mode="" Description="IANA time zone for digest and maintenance schedules. Stored event timestamps remain UTC." Type="Variable" Display="always" Required="true" Mask="false">America/Chicago</Config>
