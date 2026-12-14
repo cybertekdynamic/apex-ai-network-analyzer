@@ -652,14 +652,30 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
 .map-grid{fill:none;stroke:rgba(148,163,184,.06);stroke-width:.6;vector-effect:non-scaling-stroke}
 .map-country{fill:#243447;stroke:#394f69;stroke-width:.45;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .12s}
 .map-country:hover,.map-country:focus{fill:#334c66;outline:none;stroke:var(--acc);stroke-width:1}
-.map-flow{fill:none;stroke:#38bdf8;stroke-width:1.4;opacity:.75;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 4px rgba(56,189,248,.65))}
-.map-flow.map-flow-crit{stroke:#ef4444;stroke-dasharray:4 3.5;opacity:.85;filter:drop-shadow(0 0 4px rgba(239,68,68,.55))}
-.map-halo{pointer-events:none}
-.map-node{stroke:#e0f2fe;stroke-width:1;cursor:pointer;filter:drop-shadow(0 0 5px rgba(56,189,248,.85))}
-.map-node.crit{stroke:#fecaca;filter:drop-shadow(0 0 6px rgba(239,68,68,.9))}
-.map-node:focus{outline:none;stroke:#fff;stroke-width:3}
-.map-hub-ring{fill:rgba(56,189,248,.16);stroke:rgba(56,189,248,.55);stroke-width:1;pointer-events:none}
-.map-hub-pin{fill:#38bdf8;stroke:#e0f2fe;stroke-width:1.3;filter:drop-shadow(0 0 8px rgba(56,189,248,.95));cursor:default}
+.map-state{fill:none;stroke:rgba(148,163,184,.26);stroke-width:.55;vector-effect:non-scaling-stroke;pointer-events:none}
+.map-flow{fill:none;stroke:#38bdf8;stroke-width:1.25;opacity:.28;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px rgba(56,189,248,.45));transition:opacity .12s,stroke-width .12s}
+.map-flow.map-flow-crit{stroke:#ef4444;stroke-dasharray:4 3.5;opacity:.42;filter:drop-shadow(0 0 4px rgba(239,68,68,.45))}
+.map-spoke{stroke:rgba(148,163,184,.45);stroke-width:.9;vector-effect:non-scaling-stroke;pointer-events:none}
+.map-halo{pointer-events:none;transition:opacity .12s}
+.map-node{stroke:#e0f2fe;stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer;filter:drop-shadow(0 0 4px rgba(56,189,248,.8));transition:opacity .12s}
+.map-node.crit{stroke:#fecaca;filter:drop-shadow(0 0 5px rgba(239,68,68,.85))}
+.map-node:focus{outline:none;stroke:#fff;stroke-width:2.5}
+.map-cluster{cursor:pointer;transition:opacity .12s}
+.map-cluster circle{stroke:#e0f2fe;stroke-width:1.3;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px rgba(56,189,248,.55))}
+.map-cluster text{fill:#fff;font:700 9px/1 var(--font);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.map-cluster:hover circle{stroke:#fff;stroke-width:2}
+.map-city-lbl{fill:#cbd5e1;font:600 9px/1 var(--font);pointer-events:none;text-shadow:0 1px 3px #000}
+.map-svg.tracing .map-node,.map-svg.tracing .map-halo,.map-svg.tracing .map-flow,.map-svg.tracing .map-cluster{opacity:.12}
+.map-svg.tracing .map-node.traced,.map-svg.tracing .map-halo.traced,.map-svg.tracing .map-flow.traced,.map-svg.tracing .map-cluster.traced{opacity:1}
+.map-svg.tracing .map-flow.traced{stroke-width:2.2}
+.map-tooltip{position:absolute;z-index:8;max-width:260px;padding:8px 10px;border:1px solid rgba(56,189,248,.45);border-radius:7px;
+  background:rgba(10,17,30,.94);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.55);font-size:11px;line-height:1.45;pointer-events:none;color:#e2e8f0}
+.map-tooltip .tt-ip{font-family:var(--mono);font-weight:700;color:#fff}
+.map-tooltip .tt-sub{color:var(--mut);font-size:10px}
+.map-tooltip .tt-meta{margin-top:3px;font-size:10px;color:#7dd3fc}
+.map-zoom-lvl{display:block;padding:3px 0;text-align:center;font:600 9px/1.2 var(--mono);color:var(--mut);border-top:1px solid rgba(31,49,73,.9)}
+.map-hub-ring{fill:rgba(56,189,248,.16);stroke:rgba(56,189,248,.55);stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+.map-hub-pin{fill:#38bdf8;stroke:#e0f2fe;stroke-width:1.3;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 8px rgba(56,189,248,.95));cursor:default}
 .map-hub-dot{fill:#0a111e;pointer-events:none}
 .map-zoom{position:absolute;left:12px;top:12px;display:grid;border:1px solid rgba(56,82,114,.75);border-radius:6px;overflow:hidden;background:rgba(15,25,40,.88);backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .map-zoom button{width:28px;height:27px;padding:0;border:0;background:transparent;color:#cbd5e1;cursor:pointer;font-size:15px;display:grid;place-items:center}
@@ -698,6 +714,12 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
 .map-banner .btn{font-size:10px;padding:3px 6px;margin-left:4px}
 .map-controls{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:11px}
 .map-controls .field{font-size:11px;padding:4px 6px}
+.map-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:#0f1928;font-size:11px}
+.map-toolbar .field{font-size:11px;padding:4px 8px;height:27px}
+.map-toolbar .map-q{flex:1 1 150px;min-width:130px;max-width:240px}
+.map-toolbar .check{display:inline-flex;align-items:center;gap:5px;color:var(--mut);cursor:pointer;white-space:nowrap}
+.map-toolbar .map-count{margin-left:auto;color:var(--dim);font-size:10.5px;white-space:nowrap}
+.map-toolbar .btn{padding:3px 8px;font-size:11px;height:27px}
 .map-filter-chip{margin:0 16px 12px}
 .time-presets{display:flex;gap:5px;align-items:center}
 .time-presets .sub{font-size:10px;margin-right:4px}
@@ -887,21 +909,40 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
       </div>
     </div>
     <div class="map-banner" id="map-banner" hidden></div>
-    <div class="map-controls" id="map-options" hidden>
-      <label class="check"><input type="checkbox" id="map-arcs" checked> Show Flow Arcs</label>
-      <label class="check"><input type="checkbox" id="map-hide-blocked"> Hide Already-Blocked IPs</label>
-      <label class="sub">Severity <select class="field" id="map-severity"><option value="">All</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select></label>
-      <button class="btn btn-sm" type="button" data-act="map-collapse">Collapse map</button>
+    <div class="map-toolbar" id="map-options" aria-label="Filter map connections">
+      <select class="field" id="map-severity" aria-label="Filter by severity" title="Filter by severity">
+        <option value="">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+      </select>
+      <select class="field" id="map-direction" aria-label="Filter by connection type" title="Filter by connection direction">
+        <option value="">All connections</option>
+        <option value="inbound">Inbound</option>
+        <option value="outbound">Outbound</option>
+        <option value="wan">WAN / ISP</option>
+      </select>
+      <select class="field" id="map-status" aria-label="Filter by block status" title="Filter by block status">
+        <option value="all">All statuses</option>
+        <option value="active">Active only</option>
+        <option value="blocked">Blocked only</option>
+      </select>
+      <input class="field map-q" id="map-q" type="search" maxlength="100" autocomplete="off" spellcheck="false"
+             placeholder="Filter IP, port, city, ASN..." aria-label="Filter map connections by IP, port, city, or ASN">
+      <label class="check"><input type="checkbox" id="map-arcs" checked> Arcs</label>
+      <span class="map-count" id="map-filter-count"></span>
+      <button class="btn btn-sm btn-ghost" id="map-clear-filters" type="button" data-act="map-clear-filters" hidden>Clear</button>
+      <button class="btn btn-sm btn-ghost" type="button" data-act="map-refresh" title="Refresh map" aria-label="Refresh map"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      <input type="checkbox" id="map-hide-blocked" hidden>
     </div>
     <div class="map-layout" id="map-layout">
       <div class="map-frame">
         <svg class="map-svg" id="world-map" viewBox="0 0 1000 500" role="group" aria-label="Interactive world threat map"></svg>
         <div class="map-zoom" role="group" aria-label="Map controls">
-          <button type="button" data-act="map-zoom" data-factor="1.25" aria-label="Zoom in" title="Zoom in">+</button>
-          <button type="button" data-act="map-zoom" data-factor="0.8" aria-label="Zoom out" title="Zoom out">&minus;</button>
+          <button type="button" data-act="map-zoom" data-factor="1.4" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" data-act="map-zoom" data-factor="0.7" aria-label="Zoom out" title="Zoom out">&minus;</button>
           <button type="button" data-act="map-reset" aria-label="Reset map view" title="Reset map view"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
           <button type="button" data-act="map-options" aria-label="Map filters" title="Map filters" aria-expanded="false" aria-controls="map-options"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></button>
+          <span class="map-zoom-lvl" id="map-zoom-level">1.0&times;</span>
         </div>
+        <div class="map-tooltip" id="map-tooltip" role="status" hidden></div>
         <button type="button" class="map-title-pill" data-act="view" data-view="map" title="Open full World Threat Map">
           <svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg><span>World Threat Map</span>
         </button>
@@ -1201,7 +1242,7 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
     <button class="btn btn-sm" type="button" data-act="settings-tab" data-tab="mutes">Mutes &amp; Suppressions</button>
     <button class="btn btn-sm" type="button" data-act="settings-tab" data-tab="labels">Device &amp; Label Overrides</button>
     <button class="btn btn-sm" type="button" data-act="settings-tab" data-tab="inventory">Asset Inventory &amp; Subnets</button>
-    <button class="btn btn-sm" type="button" data-act="settings-tab" data-tab="integrations">Notifications &amp; GeoIP</button>
+    <button class="btn btn-sm" type="button" data-act="settings-tab" data-tab="integrations">Firewall and Notifications</button>
     <button class="btn btn-sm" type="button" data-act="settings-tab" data-tab="operations">Monitoring &amp; Storage</button>
   </nav>
   <div class="drawer-body">
@@ -1628,7 +1669,7 @@ const S = {
   hideBlocked: false,
   grouped: false,
   groups: [],
-  map: {data: null, topology: null, loading: false, error: '', arcs: true, collapsed: false, at: 0, scale: 1, x: 0, y: 0},
+  map: {data: null, topology: null, loading: false, error: '', arcs: true, collapsed: false, at: 0, scale: 1, x: 0, y: 0, direction: '', status: 'all', q: ''},
   stats: null,
   statsSeq: 0,
   scanSaving: false,
@@ -1723,9 +1764,12 @@ async function api(path, { method = 'GET', body, signal } = {}) {
   return data;
 }
 
-function topoLines(topology) {
-  const countries = topology.objects.countries;
-  if (!countries || !Array.isArray(countries.geometries)) throw new Error('Offline map data is missing its country geometries.');
+function topoLines(topology, objectKey = 'countries') {
+  const layer = topology && topology.objects && topology.objects[objectKey];
+  if (!layer || !Array.isArray(layer.geometries)) {
+    if (objectKey === 'countries') throw new Error('Offline map data is missing its country geometries.');
+    return [];
+  }
   const transform = topology.transform || {scale:[1,1], translate:[0,0]};
   const arcs = topology.arcs.map((arc) => {
     let x = 0, y = 0;
@@ -1760,7 +1804,7 @@ function topoLines(topology) {
     if (points.some(([x]) => x > 1000)) offsets.push(-1000);
     return offsets.map(offset => 'M' + points.map(([x,y]) => (x + offset).toFixed(2) + ',' + y.toFixed(2)).join('L') + 'Z').join('');
   };
-  return countries.geometries.map((geometry) => {
+  return layer.geometries.map((geometry) => {
     const polygons = geometry.type === 'Polygon' ? [geometry.arcs]
       : geometry.type === 'MultiPolygon' ? geometry.arcs : [];
     const d = polygons.flatMap(poly => poly.map(ringPath)).join('');
@@ -1769,10 +1813,17 @@ function topoLines(topology) {
 }
 
 async function loadMapTopology() {
-  if (S.map.topology) return S.map.topology;
-  const response = await fetch('/static/countries-110m.json', {cache:'force-cache'});
-  if (!response.ok) throw new Error('Offline world map data could not be loaded (HTTP ' + response.status + ').');
-  S.map.topology = await response.json();
+  if (!S.map.topology) {
+    const response = await fetch('/static/countries-110m.json', {cache:'force-cache'});
+    if (!response.ok) throw new Error('Offline world map data could not be loaded (HTTP ' + response.status + ').');
+    S.map.topology = await response.json();
+  }
+  if (!S.map.statesTopology && !S.map.statesFailed) {
+    fetch('/static/states-10m.json', {cache:'force-cache'})
+      .then(r => r.ok ? r.json() : null)
+      .then(data => { if (data) { S.map.statesTopology = data; if (S.map.scale >= 2.2) renderMap(); } else S.map.statesFailed = true; })
+      .catch(() => { S.map.statesFailed = true; });
+  }
   return S.map.topology;
 }
 
@@ -1781,8 +1832,24 @@ function mapColor(origin) {
   if (origin.is_blocked) return '#64748b';
   return ['Critical','High'].includes(origin.max_severity) ? '#ef4444' : '#38bdf8';
 }
-function zoomMap(factor) {
-  S.map.scale = Math.min(5, Math.max(1, S.map.scale * factor));
+function zoomMap(factor, anchorX, anchorY) {
+  const oldScale = S.map.scale;
+  const newScale = Math.min(24, Math.max(1, oldScale * factor));
+  if (newScale === oldScale) return;
+  if (Number.isFinite(anchorX) && Number.isFinite(anchorY)) {
+    const ratio = newScale / oldScale;
+    S.map.x = anchorX - 500 - (anchorX - 500 - S.map.x) * ratio;
+    S.map.y = anchorY - 250 - (anchorY - 250 - S.map.y) * ratio;
+  }
+  S.map.scale = newScale;
+  if (newScale === 1) { S.map.x = 0; S.map.y = 0; }
+  renderMap();
+}
+function focusMapPoint(lon, lat, targetScale) {
+  const [px, py] = mapCoord(lon, lat);
+  S.map.scale = Math.min(24, Math.max(1, targetScale));
+  S.map.x = (500 - px) * S.map.scale;
+  S.map.y = (250 - py) * S.map.scale;
   renderMap();
 }
 function mapGridSVG() {
@@ -1800,7 +1867,6 @@ function mapGridSVG() {
 function mapHubSVG(hx, hy, label) {
   const x = hx.toFixed(1);
   const y = hy.toFixed(1);
-  const cy = (hy - 12.5).toFixed(1);
   const d = 'M' + x + ',' + y + ' C' + (hx - 7.5).toFixed(1) + ',' + (hy - 7.5).toFixed(1)
     + ' ' + (hx - 9.5).toFixed(1) + ',' + (hy - 12).toFixed(1) + ' ' + (hx - 9.5).toFixed(1) + ',' + (hy - 15.5).toFixed(1)
     + ' A9.5,9.5 0 1,1 ' + (hx + 9.5).toFixed(1) + ',' + (hy - 15.5).toFixed(1)
@@ -1809,45 +1875,163 @@ function mapHubSVG(hx, hy, label) {
     + '<path class="map-hub-pin" d="' + d + '"><title>' + esc(label) + '</title></path>'
     + '<circle class="map-hub-dot" cx="' + x + '" cy="' + (hy - 15.5).toFixed(1) + '" r="3.2"/>';
 }
+function clusterOrigins(origins, scale) {
+  const buckets = new Map();
+  const precision = scale < 2.2 ? 0.5 : scale < 6 ? 2 : 20;
+  for (const o of origins) {
+    const lat = Number(o.src_lat), lon = Number(o.src_lon);
+    const key = scale < 6
+      ? Math.round(lat * precision) + ':' + Math.round(lon * precision)
+      : lat.toFixed(2) + ':' + lon.toFixed(2);
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(o);
+  }
+  return Array.from(buckets.values());
+}
 function renderMap() {
   const svg = $('#world-map');
   const data = S.map.data;
   if (!data) return;
-  const shapes = topoLines(S.map.topology);
+  const inv = 1 / S.map.scale;
+  $('#map-zoom-level').textContent = S.map.scale.toFixed(1) + '\u00d7';
+  const shapes = topoLines(S.map.topology, 'countries');
   const countryPaths = shapes.map(shape => '<path class="map-country" d="' + shape.d + '" data-map-country="' + esc(shape.name)
     + '" role="button" tabindex="0" aria-label="Filter by ' + esc(shape.name) + '"><title>Filter by ' + esc(shape.name) + '</title></path>').join('');
+  const statePaths = (S.map.scale >= 2.2 && S.map.statesTopology)
+    ? topoLines(S.map.statesTopology, 'states').map(s => '<path class="map-state" d="' + s.d + '"/>').join('')
+    : '';
   const rawHome = data.home || (data.home_anchor && (Number(data.home_anchor.lat) !== 0 || Number(data.home_anchor.lon) !== 0) ? data.home_anchor : null);
   const hasHome = !!(rawHome && Number.isFinite(Number(rawHome.lat)) && Number.isFinite(Number(rawHome.lon)));
   const home = hasHome ? rawHome : null;
   const homeLabel = home ? [home.label || 'Local Network', [home.city, home.country].filter(Boolean).join(', ')].filter(Boolean).join(' \u00b7 ') : 'Local Network';
   const [hx, hy] = home ? mapCoord(home.lon, home.lat) : [500, 250];
-  const origins = (data.origins || []).filter(o => Number.isFinite(Number(o.src_lat)) && Number.isFinite(Number(o.src_lon)));
-  const arcs = (S.map.arcs && home) ? origins.map(origin => {
-    const [x,y] = mapCoord(origin.src_lon, origin.src_lat);
+  const rawOrigins = (data.origins || []).filter(o => Number.isFinite(Number(o.src_lat)) && Number.isFinite(Number(o.src_lon)));
+  const rawFlows = data.flows || [];
+  const dirFilter = S.map.direction || '';
+  const statusFilter = S.map.status || 'all';
+  const qFilter = String(S.map.q || '').trim().toLowerCase();
+
+  const matchingFlows = rawFlows.filter(f => {
+    if (dirFilter && f.direction !== dirFilter) return false;
+    if (statusFilter === 'active' && f.is_blocked) return false;
+    if (statusFilter === 'blocked' && !f.is_blocked) return false;
+    return true;
+  });
+  const allowedByDir = dirFilter ? new Set(matchingFlows.map(f => f.src_ip)) : null;
+  const flowsByIp = new Map();
+  for (const f of matchingFlows) {
+    if (!flowsByIp.has(f.src_ip)) flowsByIp.set(f.src_ip, []);
+    flowsByIp.get(f.src_ip).push(f);
+  }
+  const matchesQuery = (o) => {
+    if (!qFilter) return true;
+    const ipFlows = flowsByIp.get(o.src_ip) || [];
+    const hay = [
+      o.src_ip, o.city, o.country_name, o.country_code, o.asn_org, o.max_severity,
+      ...ipFlows.flatMap(f => [f.dest_ip, f.target_label, f.dest_port ? 'port:' + f.dest_port : '']),
+    ].filter(Boolean).join(' ').toLowerCase();
+    return hay.includes(qFilter);
+  };
+  const origins = rawOrigins.filter(o => {
+    if (allowedByDir && !allowedByDir.has(o.src_ip)) return false;
+    if (statusFilter === 'active' && o.is_blocked) return false;
+    if (statusFilter === 'blocked' && !o.is_blocked) return false;
+    return matchesQuery(o);
+  });
+  const visibleOriginIps = new Set(origins.map(o => o.src_ip));
+  const filteredFlows = matchingFlows.filter(f => visibleOriginIps.has(f.src_ip) || (!dirFilter && !qFilter && statusFilter === 'all'));
+  const hasMapFilters = !!(dirFilter || statusFilter !== 'all' || qFilter || S.map.severity);
+  $('#map-clear-filters').hidden = !hasMapFilters;
+  $('#map-filter-count').textContent = (data.origins || []).length
+    ? origins.length + ' / ' + rawOrigins.length + ' pinned'
+    : '';
+
+  const clusters = clusterOrigins(origins, S.map.scale);
+  const flowTargets = new Map();
+  for (const f of filteredFlows) {
+    if (!flowTargets.has(f.src_ip)) flowTargets.set(f.src_ip, f.target_label || f.dest_ip);
+  }
+
+  const placedOrigins = [];
+  const clusterSvg = [];
+  const spokeSvg = [];
+  const labelSvg = [];
+  const labeledCities = new Set();
+
+  for (const group of clusters) {
+    if (group.length > 1 && S.map.scale < 6) {
+      const avgLat = group.reduce((s, o) => s + Number(o.src_lat), 0) / group.length;
+      const avgLon = group.reduce((s, o) => s + Number(o.src_lon), 0) / group.length;
+      const [cx, cy] = mapCoord(avgLon, avgLat);
+      const hasCrit = group.some(o => ['Critical', 'High'].includes(o.max_severity) && !o.is_blocked);
+      const color = hasCrit ? '#ef4444' : group.every(o => o.is_blocked) ? '#64748b' : '#38bdf8';
+      const r = Math.min(13, 7.5 + Math.sqrt(group.length) * 1.4) * inv;
+      const ips = group.map(o => o.src_ip).join(',');
+      const tip = group.length + ' IPs in cluster (click to zoom in)';
+      clusterSvg.push('<g class="map-cluster" data-cluster-lat="' + avgLat.toFixed(4) + '" data-cluster-lon="' + avgLon.toFixed(4)
+        + '" data-cluster-ips="' + esc(ips) + '" role="button" tabindex="0" aria-label="' + esc(tip) + '">'
+        + '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(2) + '" fill="' + color + '"/>'
+        + '<text x="' + cx.toFixed(1) + '" y="' + cy.toFixed(1) + '" transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') scale(' + inv.toFixed(4) + ') translate(' + (-cx).toFixed(1) + ' ' + (-cy).toFixed(1) + ')">' + group.length + '</text>'
+        + '<title>' + esc(tip) + '</title></g>');
+      placedOrigins.push({ ...group[0], _x: cx, _y: cy, _ips: group.map(o => o.src_ip) });
+    } else if (group.length > 1) {
+      // Spiderfy overlapping IPs at the same city/coordinate so each pin can be clicked & traced.
+      const [cx, cy] = mapCoord(group[0].src_lon, group[0].src_lat);
+      const ringR = (13 + Math.min(12, group.length * 1.4)) * inv;
+      group.forEach((o, idx) => {
+        const angle = (2 * Math.PI * idx) / group.length - Math.PI / 2;
+        const px = cx + Math.cos(angle) * ringR;
+        const py = cy + Math.sin(angle) * ringR;
+        spokeSvg.push('<line class="map-spoke" x1="' + cx.toFixed(1) + '" y1="' + cy.toFixed(1) + '" x2="' + px.toFixed(1) + '" y2="' + py.toFixed(1) + '"/>');
+        placedOrigins.push({ ...o, _x: px, _y: py });
+      });
+    } else {
+      const [px, py] = mapCoord(group[0].src_lon, group[0].src_lat);
+      placedOrigins.push({ ...group[0], _x: px, _y: py });
+    }
+  }
+
+  const arcs = (S.map.arcs && home) ? placedOrigins.map(origin => {
+    const x = origin._x, y = origin._y;
     const cx = (x + hx) / 2;
     const cy = Math.min(y,hy) - Math.min(95, Math.abs(x-hx) * .16 + 24);
     const crit = ['Critical','High'].includes(origin.max_severity) && !origin.is_blocked;
-    return '<path class="map-flow' + (crit ? ' map-flow-crit' : '') + '" d="M' + x.toFixed(1) + ',' + y.toFixed(1) + ' Q' + cx.toFixed(1) + ',' + cy.toFixed(1)
+    return '<path class="map-flow' + (crit ? ' map-flow-crit' : '') + '" data-flow-ip="' + esc(origin.src_ip)
+      + '" d="M' + x.toFixed(1) + ',' + y.toFixed(1) + ' Q' + cx.toFixed(1) + ',' + cy.toFixed(1)
       + ' ' + hx.toFixed(1) + ',' + hy.toFixed(1) + '"><title>' + esc(origin.src_ip + ' to ' + homeLabel + ' (' + origin.event_count + ' events)') + '</title></path>';
   }).join('') : '';
-  const nodes = origins.map(origin => {
-    const [x,y] = mapCoord(origin.src_lon, origin.src_lat);
-    const radius = Math.min(8, 2.8 + Math.sqrt(Number(origin.occurrence_sum) || 1) * 0.75);
+
+  const nodes = placedOrigins.filter(o => !o._ips).map(origin => {
+    const x = origin._x, y = origin._y;
+    const radius = Math.min(7.5, 2.8 + Math.sqrt(Number(origin.occurrence_sum) || 1) * 0.65) * inv;
     const crit = ['Critical','High'].includes(origin.max_severity) && !origin.is_blocked;
     const color = mapColor(origin);
+    const target = flowTargets.get(origin.src_ip) || '';
     const tip = [origin.src_ip, [origin.city,origin.country_name].filter(Boolean).join(', '), origin.asn_org,
-      (origin.event_count || 0) + ' events', origin.max_severity || 'Untriaged', origin.is_blocked ? 'Blocked' : 'Active'].filter(Boolean).join(' • ');
-    return '<circle class="map-halo" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (radius * 2.1).toFixed(1) + '" fill="' + color + '" opacity="0.22"/>'
-      + '<circle class="map-node' + (crit ? ' crit' : '') + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + radius.toFixed(1) + '" fill="'
-      + color + '" data-map-ip="' + esc(origin.src_ip) + '" role="button" tabindex="0" aria-label="'
+      (origin.event_count || 0) + ' events', origin.max_severity || 'Untriaged',
+      target ? '-> ' + target : '', origin.is_blocked ? 'Blocked' : 'Active'].filter(Boolean).join(' • ');
+    if (S.map.scale >= 3 && origin.city && !labeledCities.has(origin.city)) {
+      labeledCities.add(origin.city);
+      const lx = (x + radius * 1.6 + 2 * inv).toFixed(1);
+      const ly = (y + 3 * inv).toFixed(1);
+      labelSvg.push('<text class="map-city-lbl" x="' + lx + '" y="' + ly + '" transform="translate(' + lx + ' ' + ly + ') scale(' + inv.toFixed(4) + ') translate(' + (-lx) + ' ' + (-ly) + ')">' + esc(origin.city) + '</text>');
+    }
+    return '<circle class="map-halo" data-halo-ip="' + esc(origin.src_ip) + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (radius * 2.1).toFixed(2) + '" fill="' + color + '" opacity="0.22"/>'
+      + '<circle class="map-node' + (crit ? ' crit' : '') + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + radius.toFixed(2) + '" fill="'
+      + color + '" data-map-ip="' + esc(origin.src_ip) + '" data-tip="' + esc(tip) + '" role="button" tabindex="0" aria-label="'
       + esc(tip) + '"><title>' + esc(tip) + '</title></circle>';
   }).join('');
+
+  const hubMarkup = home
+    ? '<g transform="translate(' + hx.toFixed(1) + ' ' + hy.toFixed(1) + ') scale(' + inv.toFixed(4) + ') translate(' + (-hx).toFixed(1) + ' ' + (-hy).toFixed(1) + ')">'
+      + mapHubSVG(hx, hy, homeLabel) + '</g>'
+    : '';
+
   svg.innerHTML = '<g id="map-layer" transform="translate(' + S.map.x + ' ' + S.map.y + ') translate(500 250) scale('
-    + S.map.scale + ') translate(-500 -250)">' + mapGridSVG() + countryPaths + arcs
-    + (home ? mapHubSVG(hx, hy, homeLabel) : '')
-    + nodes + '</g>';
+    + S.map.scale + ') translate(-500 -250)">' + mapGridSVG() + countryPaths + statePaths + arcs
+    + spokeSvg.join('') + hubMarkup + nodes + clusterSvg.join('') + labelSvg.join('') + '</g>';
   const destinations = new Map();
-  for (const flow of data.flows || []) {
+  for (const flow of filteredFlows) {
     const key = flow.dest_ip + '|' + flow.target_label;
     const found = destinations.get(key) || {ip:flow.dest_ip, label:flow.target_label, count:0};
     found.count += Number(flow.event_count) || 0;
@@ -1855,12 +2039,12 @@ function renderMap() {
   }
   $('#map-destinations').innerHTML = Array.from(destinations.values()).sort((a,b)=>b.count-a.count).slice(0,12).map(d =>
     '<li><button class="btn btn-sm btn-ghost" type="button" data-map-dest="' + esc(d.ip) + '"><span>' + esc(d.label) + '</span><b>' + fmtNum(d.count) + '</b></button></li>'
-  ).join('') || '<li class="sub">No internal destinations in this window.</li>';
-  $('#map-origins').innerHTML = (data.origins || []).slice().sort((a,b)=>b.occurrence_sum-a.occurrence_sum).slice(0,12).map(o =>
+  ).join('') || '<li class="sub">No matching destinations in this window.</li>';
+  $('#map-origins').innerHTML = origins.slice().sort((a,b)=>b.occurrence_sum-a.occurrence_sum).slice(0,12).map(o =>
     '<li><button class="btn btn-sm btn-ghost" type="button" data-map-ip="' + esc(o.src_ip) + '"><span>' + esc(o.src_ip + ' · ' + (o.city || o.country_name || 'GeoIP unavailable')) + '</span><b>' + fmtNum(o.occurrence_sum) + '</b></button></li>'
-  ).join('') || '<li class="sub">No external source flows in this window.</li>';
+  ).join('') || '<li class="sub">No matching external source flows in this window.</li>';
   const asns = new Map();
-  for (const origin of data.origins || []) {
+  for (const origin of (hasMapFilters ? origins : data.origins || [])) {
     if (origin.asn_org) asns.set(origin.asn_org, (asns.get(origin.asn_org) || 0) + (Number(origin.occurrence_sum) || 0));
   }
   const ranked = Array.from(asns, ([org, count]) => ({org, count})).sort((a,b) => b.count - a.count).slice(0,4);
@@ -4936,10 +5120,10 @@ function renderRules() {
         + '</p><div class="toolbar">' + featureButton('Edit', 'inventory-edit', r.id) + featureButton('Delete', 'inventory-delete', r.id)
         + '</div></div>').join('') + '</div>';
   } else if (RULES.tab === 'integrations') {
-    html = '<p class="sub">Secrets stay on the server. Save changes before testing. Firewall connection and auto-blocking settings '
+    html = '<h3>Firewall</h3><p class="sub">Secrets stay on the server. Firewall connection and auto-blocking settings '
       + '(<code>FIREWALL_PROVIDER</code>, <code>FIREWALL_URL</code>, <code>FIREWALL_API_KEY</code>, <code>FIREWALL_API_SECRET</code>, '
       + '<code>FIREWALL_BLOCK_TARGET</code>, <code>FIREWALL_VERIFY_SSL</code>, <code>AUTO_BLOCK_*</code>) are configured in your Docker / Unraid container settings. '
-      + 'Click the firewall status pill in the top bar anytime to test the connection.</p>'
+      + 'Use <b>Firewall test connection</b> below or click the Firewall pill in the top bar anytime to test connectivity.</p>'
       + '<form data-feature-form="settings"><h3>Notifications</h3><div class="settings-grid">'
       + settingsField('webhook_type','Webhook type',['ntfy','discord','homeassistant','generic'])
       + settingsField('webhook_url','Webhook URL / ntfy topic URL') + settingsField('auth_token','Bearer token (optional)')
@@ -4952,7 +5136,7 @@ function renderRules() {
       + settingsField('home_lat','Home Lab latitude') + settingsField('home_lon','Home Lab longitude')
       + settingsField('home_label','Home Lab map label')
       + '</div><button class="btn btn-primary">Save integrations</button></form><div class="toolbar">'
-      + featureButton('Test notification','test-notification')
+      + featureButton('Firewall test connection','test-firewall') + featureButton('Test notification','test-notification')
       + featureButton('Disable notifications (clear URL)','clear-webhook') + '</div>';
   } else {
     html = '<form data-feature-form="settings"><h3>Grouping, feeds and retention</h3><div class="settings-grid">'
@@ -5042,6 +5226,10 @@ function handleFeatureButton(button) {
       if (!window.confirm('Delete this rule?')) return;
       const path = action === 'mute-delete' ? '/api/rules/suppressions/' : action === 'label-delete' ? '/api/rules/labels/' : '/api/inventory/';
       await api(path+id, {method:'DELETE'});
+    } else if (action === 'test-firewall') {
+      const r = await api('/api/firewall/ping', {method:'POST'});
+      if (r.state !== 'online') throw new Error(r.detail);
+      toast(r.detail, 'success'); return;
     } else if (action === 'test-notification') {
       await api('/api/notifications/test', {method:'POST'});
       toast('Test notification sent.', 'success'); return;
@@ -5120,6 +5308,9 @@ async function showIncidentAnalysis(id) {
 }
 
 function onClick(ev) {
+  if (ev.target.closest && ev.target.closest('#world-map') && S.map.dragMoved) { S.map.dragMoved = false; return; }
+  const cluster = ev.target.closest('[data-cluster-lat]');
+  if (cluster) { focusMapPoint(Number(cluster.dataset.clusterLon), Number(cluster.dataset.clusterLat), Math.max(S.map.scale * 2.5, 6)); return; }
   const country = ev.target.closest('[data-map-country]');
   if (country) { setCountryFilter(country.dataset.mapCountry); return; }
   const mapIp = ev.target.closest('[data-map-ip]');
@@ -5188,6 +5379,12 @@ function onClick(ev) {
       break;
     case 'map-zoom': zoomMap(Number(el.dataset.factor)); break;
     case 'map-reset': S.map.scale = 1; S.map.x = 0; S.map.y = 0; renderMap(); break;
+    case 'map-clear-filters':
+      S.map.direction = ''; S.map.status = 'all'; S.map.q = ''; S.map.severity = '';
+      $('#map-direction').value = ''; $('#map-status').value = 'all'; $('#map-q').value = ''; $('#map-severity').value = '';
+      $('#map-hide-blocked').checked = false;
+      refreshMap();
+      break;
     case 'map-clear-filter': setCountryFilter(''); break;
     case 'map-collapse':
       S.map.collapsed = !S.map.collapsed;
@@ -5313,22 +5510,27 @@ function bind() {
   const world = $('#world-map');
   world.addEventListener('wheel', (ev) => {
     ev.preventDefault();
-    zoomMap(ev.deltaY < 0 ? 1.15 : .87);
+    const r = world.getBoundingClientRect();
+    const ax = (ev.clientX - r.left) * (1000 / r.width);
+    const ay = (ev.clientY - r.top) * (500 / r.height);
+    zoomMap(ev.deltaY < 0 ? 1.25 : 0.8, ax, ay);
   }, {passive:false});
   world.addEventListener('keydown', (ev) => {
-    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('[data-map-country],[data-map-ip]')) {
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('[data-map-country],[data-map-ip],[data-cluster-lat]')) {
       ev.preventDefault();
       onClick(ev);
     }
   });
   let drag = null;
   world.addEventListener('pointerdown', (ev) => {
-    if (ev.target.closest('[data-map-country],[data-map-ip]')) return;
+    if (ev.target.closest('[data-map-ip],[data-cluster-lat]')) return;
+    S.map.dragMoved = false;
     drag = {x:ev.clientX,y:ev.clientY,ox:S.map.x,oy:S.map.y};
     world.setPointerCapture(ev.pointerId);
   });
   world.addEventListener('pointermove', (ev) => {
     if (!drag) return;
+    if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > 4) S.map.dragMoved = true;
     const r = world.getBoundingClientRect();
     S.map.x = drag.ox + (ev.clientX - drag.x) * (1000 / r.width);
     S.map.y = drag.oy + (ev.clientY - drag.y) * (500 / r.height);
@@ -5337,9 +5539,52 @@ function bind() {
       + S.map.scale + ') translate(-500 -250)');
   });
   world.addEventListener('pointerup', () => { drag = null; });
+  const clearTrace = () => {
+    world.classList.remove('tracing');
+    for (const el of $$('.traced', world)) el.classList.remove('traced');
+    $('#map-tooltip').hidden = true;
+  };
+  const showTrace = (target, ev) => {
+    const node = target.closest('[data-map-ip]');
+    const cluster = !node && target.closest('[data-cluster-lat]');
+    if (!node && !cluster) return;
+    clearTrace();
+    world.classList.add('tracing');
+    const tipBox = $('#map-tooltip');
+    if (node) {
+      const ip = node.dataset.mapIp;
+      node.classList.add('traced');
+      for (const el of $$('[data-flow-ip="' + CSS.escape(ip) + '"],[data-halo-ip="' + CSS.escape(ip) + '"]', world)) el.classList.add('traced');
+      const parts = String(node.dataset.tip || ip).split(' • ');
+      tipBox.innerHTML = '<div class="tt-ip">' + esc(parts[0] || ip) + '</div>'
+        + (parts.length > 1 ? '<div class="tt-sub">' + esc(parts.slice(1, 3).join(' · ')) + '</div>' : '')
+        + (parts.length > 3 ? '<div class="tt-meta">' + esc(parts.slice(3).join(' · ')) + '</div>' : '');
+    } else if (cluster) {
+      cluster.classList.add('traced');
+      const ips = String(cluster.dataset.clusterIps || '').split(',').filter(Boolean);
+      for (const ip of ips) {
+        for (const el of $$('[data-flow-ip="' + CSS.escape(ip) + '"]', world)) el.classList.add('traced');
+      }
+      tipBox.innerHTML = '<div class="tt-ip">' + ips.length + ' IPs in this area</div><div class="tt-meta">Click to zoom in and separate pins</div>';
+    }
+    tipBox.hidden = false;
+    const frame = world.parentElement.getBoundingClientRect();
+    const rect = (node || cluster).getBoundingClientRect();
+    const left = Math.min(Math.max(10, (ev ? ev.clientX : rect.left) - frame.left + 12), Math.max(10, frame.width - 270));
+    const top = Math.min(Math.max(10, (ev ? ev.clientY : rect.top) - frame.top + 12), Math.max(10, frame.height - 90));
+    tipBox.style.left = left + 'px';
+    tipBox.style.top = top + 'px';
+  };
+  world.addEventListener('pointerover', (ev) => showTrace(ev.target, ev));
+  world.addEventListener('focusin', (ev) => showTrace(ev.target, null));
+  world.addEventListener('pointerout', (ev) => { if (ev.target.closest('[data-map-ip],[data-cluster-lat]')) clearTrace(); });
+  world.addEventListener('focusout', (ev) => { if (ev.target.closest('[data-map-ip],[data-cluster-lat]')) clearTrace(); });
   $('#map-arcs').addEventListener('change', (ev) => { S.map.arcs = ev.target.checked; renderMap(); });
   $('#map-hide-blocked').addEventListener('change', refreshMap);
-  $('#map-severity').addEventListener('change', refreshMap);
+  $('#map-severity').addEventListener('change', (ev) => { S.map.severity = ev.target.value; refreshMap(); });
+  $('#map-direction').addEventListener('change', (ev) => { S.map.direction = ev.target.value; renderMap(); });
+  $('#map-status').addEventListener('change', (ev) => { S.map.status = ev.target.value; renderMap(); });
+  $('#map-q').addEventListener('input', (ev) => { S.map.q = ev.target.value; renderMap(); });
   $('#hide-blocked').addEventListener('change', (ev) => {
     S.hideBlocked = ev.target.checked;
     resetFeed();

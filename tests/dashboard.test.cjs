@@ -171,8 +171,8 @@ test('map ASN ranking aggregates real occurrences and zoom stays within supporte
   assert.match(html, /<b>12<\/b>/);
   assert.match(html, /&lt;Third&gt;/);
   assert.doesNotMatch(html, /Fifth|900/);
-  ui.zoomMap(10);
-  assert.equal(ui.S.map.scale, 5);
+  ui.zoomMap(100);
+  assert.equal(ui.S.map.scale, 24);
   ui.zoomMap(0.001);
   assert.equal(ui.S.map.scale, 1);
   ui.S.map.data.origins = [];
@@ -242,6 +242,55 @@ test('blocked metric distinguishes zero active blocks from unconfigured or unava
   ui.renderFwBox();
   assert.equal(nodes.get('#kpi-blocked').textContent, '-');
   assert.equal(nodes.get('#kpi-blocked-sub').title, 'Connection refused');
+});
+
+test('map clusters overlapping pins at low zoom and spiderfies with city labels at high zoom', () => {
+  const { ui, nodes } = dashboard();
+  ui.S.map.data = {
+    geoip_available: true,
+    home: { lat: 41.88, lon: -87.63, label: 'Home' },
+    flows: [{ src_ip: '8.8.8.8', dest_ip: '10.0.0.5', target_label: 'Server:443' }],
+    origins: [
+      { src_ip: '8.8.8.8', src_lat: 39.04, src_lon: -77.49, city: 'Ashburn', country_name: 'United States', event_count: 4, occurrence_sum: 4, max_severity: 'High' },
+      { src_ip: '1.1.1.1', src_lat: 39.04, src_lon: -77.49, city: 'Ashburn', country_name: 'United States', event_count: 2, occurrence_sum: 2, max_severity: 'Low' },
+    ],
+  };
+  ui.renderMap();
+  assert.match(nodes.get('#world-map').innerHTML, /class="map-cluster"/);
+  assert.equal(nodes.get('#map-zoom-level').textContent, '1.0×');
+
+  ui.zoomMap(8, 285, 142);
+  assert.equal(ui.S.map.scale, 8);
+  assert.equal(nodes.get('#map-zoom-level').textContent, '8.0×');
+  const zoomedSvg = nodes.get('#world-map').innerHTML;
+  assert.doesNotMatch(zoomedSvg, /class="map-cluster"/);
+  assert.match(zoomedSvg, /class="map-spoke"/);
+  assert.match(zoomedSvg, /data-map-ip="8\.8\.8\.8"/);
+  assert.match(zoomedSvg, /data-map-ip="1\.1\.1\.1"/);
+  assert.match(zoomedSvg, /class="map-city-lbl"[^>]*>Ashburn</);
+
+  // Connection filters: direction, status, and search query
+  ui.S.map.data.flows = [
+    { src_ip: '8.8.8.8', dest_ip: '10.0.0.5', dest_port: 443, target_label: 'Server:443', direction: 'inbound', is_blocked: false },
+    { src_ip: '1.1.1.1', dest_ip: '10.0.0.6', dest_port: 80, target_label: 'Proxy:80', direction: 'outbound', is_blocked: true },
+  ];
+  ui.S.map.data.origins[1].is_blocked = true;
+  ui.S.map.direction = 'outbound';
+  ui.renderMap();
+  assert.match(nodes.get('#world-map').innerHTML, /data-map-ip="1\.1\.1\.1"/);
+  assert.doesNotMatch(nodes.get('#world-map').innerHTML, /data-map-ip="8\.8\.8\.8"/);
+
+  ui.S.map.direction = '';
+  ui.S.map.status = 'active';
+  ui.renderMap();
+  assert.match(nodes.get('#world-map').innerHTML, /data-map-ip="8\.8\.8\.8"/);
+  assert.doesNotMatch(nodes.get('#world-map').innerHTML, /data-map-ip="1\.1\.1\.1"/);
+
+  ui.S.map.status = 'all';
+  ui.S.map.q = 'port:443';
+  ui.renderMap();
+  assert.match(nodes.get('#world-map').innerHTML, /data-map-ip="8\.8\.8\.8"/);
+  assert.doesNotMatch(nodes.get('#world-map').innerHTML, /data-map-ip="1\.1\.1\.1"/);
 });
 
 test('renderKpis computes AI Triaged percentage and renderTelemetry formats full timestamps', () => {

@@ -2552,15 +2552,15 @@ class Database:
             src_pub, dst_pub = is_public_ip(src), bool(dst and is_public_ip(dst))
             src_int, dst_int = is_internal_ip(src), bool(dst and is_internal_ip(dst))
             if src_pub and (dst_int or not dst):
-                remote_ip, local_ip = src, (dst or row.get("source_host") or "Local Network")
+                remote_ip, local_ip, direction = src, (dst or row.get("source_host") or "Local Network"), "inbound"
             elif src_int and dst_pub:
-                remote_ip, local_ip = dst, src
+                remote_ip, local_ip, direction = dst, src, "outbound"
             elif src_pub and dst_pub and src != dst:
                 # WAN / ISP interface traffic (e.g. external -> public WAN IP, or public WAN IP -> external)
                 if self.protected_asset(src) and not self.protected_asset(dst):
-                    remote_ip, local_ip = dst, src
+                    remote_ip, local_ip, direction = dst, src, "outbound"
                 else:
-                    remote_ip, local_ip = src, dst
+                    remote_ip, local_ip, direction = src, dst, "wan"
             else:
                 continue
 
@@ -2612,8 +2612,8 @@ class Database:
             })
             flow = flows.setdefault((remote_ip, local_ip, port, target_label), {
                 "src_ip": remote_ip, "dest_ip": local_ip, "dest_port": port, "target_name": target,
-                "target_label": target_label, "is_blocked": blocked, "event_count": 0, "occurrence_sum": 0,
-                "max_severity": None, "top_signatures": Counter(),
+                "target_label": target_label, "direction": direction, "is_blocked": blocked,
+                "event_count": 0, "occurrence_sum": 0, "max_severity": None, "top_signatures": Counter(),
             })
             hits = max(1, int(row["occurrence_count"] or row["hit_count"] or 1))
             severity = row["ai_severity"]
@@ -9128,7 +9128,7 @@ async def api_digest_send_now():
     """Compute and post the daily security digest immediately (does not affect the daily schedule)."""
     digest = STATE.digest
     if not STATE.notifier.enabled:
-        raise HTTPException(400, "Save a notification destination in Settings & Rules > Notifications & GeoIP.")
+        raise HTTPException(400, "Save a notification destination in Settings & Rules > Firewall and Notifications.")
     try:
         result = await digest.send()
     except httpx.HTTPError as exc:
@@ -9153,7 +9153,7 @@ async def api_test_webhook():
     """Send a test notification to the saved destination."""
     notifier = STATE.notifier
     if not notifier.enabled:
-        raise HTTPException(400, "Save a notification destination in Settings & Rules > Notifications & GeoIP.")
+        raise HTTPException(400, "Save a notification destination in Settings & Rules > Firewall and Notifications.")
     try:
         await notifier.send_test()
     except Exception as exc:
