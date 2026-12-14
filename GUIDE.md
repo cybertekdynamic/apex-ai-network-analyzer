@@ -157,9 +157,20 @@ Before an upgrade, review [UPGRADE.md](./UPGRADE.md) for the migration and compa
 
 ### Status and overview
 
-The header displays model connectivity, the selected model, syslog listener status, OPNsense status, and Auto-Scan queue state. The dashboard also includes event counts, hourly activity, busiest devices, network/server domains, filters, and the live findings feed.
+The header displays local Ollama connectivity, firewall connectivity, syslog listener status, and system refresh state. The collapsible **System & Tools** footer in the sidebar contains the Auto-Scan toggle, AI queue state, **Daily Digest**, the selected model, and export actions. These indicators report runtime state, not test-suite results.
 
-Use:
+The sidebar organizes the workspace:
+
+- **Dashboard** shows total events, open Critical/High threats, AI-triaged completion percentage (with exact triaged and pending counts in the subtitle), active blocked IPs, the world map, and a four-row live telemetry preview. The preview follows the current feed filters and opens the full event when selected. Sparklines plot observed timeline and block history rather than invented trends. Unconfigured or unavailable firewall data is shown explicitly, not as zero blocks.
+- **Live Log Stream** retains the full findings feed, hourly timeline, busiest devices, severity/format breakdowns, and all filtering and triage actions.
+- **World Threat Map** opens a larger offline map. **Filters** exposes severity, flow-arc, blocked-IP, and collapse controls. Use the zoom buttons or mouse wheel to zoom, and drag the map background to pan. Country and source-IP selections open matching logs. The ASN overlay ranks organizations by observed occurrence counts; missing GeoIP data is identified rather than replaced with sample locations.
+- **AI Triage Copilot** provides **Ask Across Logs** and correlated incidents alongside the chat. The copilot also stays available beside the other workspaces on wider screens and stacks below them on smaller screens. **Suggested questions** expands the existing quick prompts.
+- **OPNsense Rules** (named for the configured firewall provider) opens the existing active-block and block-history controls; it is not an editor for arbitrary firewall rules. Configure the integration through **Settings**.
+- **Asset Inventory** opens discovered devices, search, and trust controls. **Settings**, **Daily Digest**, and **System & Tools** remain available from the sidebar.
+
+The global time-window buttons apply across views. Navigation preserves feed filters and the chat conversation. The live stream, map, inventory, copilot, and firewall views can be bookmarked with `#feed`, `#map`, `#assets`, `#copilot`, and `#firewall`; the root URL opens the overview.
+
+In **Live Log Stream**, use:
 
 - **Network & Firewall / Servers & Apps** to separate network/security events from host and application events.
 - **Reporting system** to focus on a device label/source.
@@ -187,7 +198,7 @@ Use **True Threat** or **False Positive** to submit feedback. Feedback corrects 
 
 ### Ask Across Logs and SOC chat
 
-**Ask Across Logs** converts a natural-language question into a constrained filter object (time range, severity, category, host, IP, country, keyword, and result limit), runs a parameterized SQLite query, and asks Ollama to summarize only returned matches. The model cannot submit SQL. If Ollama returns an invalid filter or summary, the endpoint fails rather than executing generated SQL.
+Open **AI Triage Copilot** for **Ask Across Logs**. It converts a natural-language question into a constrained filter object (time range, severity, category, host, IP, country, keyword, and result limit), runs a parameterized SQLite query, and asks Ollama to summarize only returned matches. The model cannot submit SQL. If Ollama returns an invalid filter or summary, the endpoint fails rather than executing generated SQL.
 
 The SOC chat is grounded in live statistics, recent findings, active feed filters, and optionally a focus log. A per-log follow-up uses that event as its context. Log content is untrusted input; model responses can still be wrong or incomplete.
 

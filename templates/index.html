@@ -7,21 +7,21 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>{{ boot['title'] }}</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='apex-bg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2317283d'/%3E%3Cstop offset='1' stop-color='%230a0e14'/%3E%3C/linearGradient%3E%3ClinearGradient id='apex-mark' gradientUnits='userSpaceOnUse' x1='128' y1='96' x2='384' y2='416'%3E%3Cstop offset='0' stop-color='%234cb4ff'/%3E%3Cstop offset='1' stop-color='%237c5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='16' y='16' width='480' height='480' rx='108' fill='url(%23apex-bg)' stroke='%232b3d54' stroke-width='8'/%3E%3Cg fill='none' stroke='url(%23apex-mark)' stroke-width='34' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M128 384 256 128 384 384'/%3E%3Cpath d='M172 296H340'/%3E%3C/g%3E%3Cg fill='%230e1622' stroke='url(%23apex-mark)' stroke-width='22'%3E%3Ccircle cx='256' cy='128' r='34'/%3E%3Ccircle cx='128' cy='384' r='30'/%3E%3Ccircle cx='384' cy='384' r='30'/%3E%3C/g%3E%3Ccircle cx='256' cy='296' r='22' fill='%234cb4ff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='apex-bg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2316263d'/%3E%3Cstop offset='1' stop-color='%230a111e'/%3E%3C/linearGradient%3E%3ClinearGradient id='apex-mark' gradientUnits='userSpaceOnUse' x1='140' y1='84' x2='372' y2='420'%3E%3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M256 32L432 104v144c0 112-76 206-176 232C156 454 80 360 80 248V104L256 32z' fill='url(%23apex-bg)' stroke='url(%23apex-mark)' stroke-width='20' stroke-linejoin='round'/%3E%3Cg fill='none' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M168 354L256 146l88 208'/%3E%3Cpath d='M196 292h120'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#0a0e14;--bg-2:#0e141c;--panel:#121a24;--panel-2:#16202c;--panel-3:#1b2735;
-  --line:#243346;--line-2:#33475f;
-  --tx:#e8eef6;--mut:#98abc0;--dim:#7389a0;
-  --acc:#4cb4ff;--ok:#34d399;--warn:#fbbf24;--err:#ff6b81;
+  --bg:#0a111e;--bg-2:#0d1626;--panel:#111c2d;--panel-2:#152236;--panel-3:#1b2b42;
+  --line:#1f3149;--line-2:#2b415e;
+  --tx:#f1f5f9;--mut:#8fa3bd;--dim:#647b96;
+  --acc:#38bdf8;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;
   --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{color-scheme:dark;-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;color:var(--tx);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;
-  background:radial-gradient(900px 420px at 85% -80px,rgba(76,180,255,.10),transparent 70%),radial-gradient(700px 380px at -5% -60px,rgba(124,92,255,.08),transparent 70%),var(--bg)}
+body{margin:0;min-height:100vh;color:var(--tx);font:13px/1.5 var(--font);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(ellipse at 70% 0,rgba(56,189,248,.08),transparent 55%),var(--bg)}
 h1,h2,h3,h4,p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--acc)}
@@ -33,36 +33,43 @@ a{color:var(--acc)}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- top status bar ---------- */
-.topbar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 20px;
-  background:rgba(10,14,20,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
-.brand .brand-logo{width:30px;height:30px;flex:none}
-.brand strong{font-size:16px;letter-spacing:.01em;white-space:nowrap}
-.brand .ver{margin-left:8px;color:var(--dim);font-size:12px;font-weight:400}
-.statusbar{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 auto;min-width:0}
-.status{--sc:115 137 160;display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 10px;border-radius:999px;
-  border:1px solid rgb(var(--sc) / .38);background:rgb(var(--sc) / .10);font-size:12.5px;white-space:nowrap;max-width:100%}
-.status .k{color:var(--mut);font-weight:600}
-.status .v{font-weight:700;overflow:hidden;text-overflow:ellipsis}
-.status .dot{width:9px;height:9px;border-radius:50%;background:rgb(var(--sc));box-shadow:0 0 0 3px rgb(var(--sc) / .2);flex:none}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:20px;min-height:60px;padding:10px 20px;
+  background:linear-gradient(180deg,#111c2e,#0d1625);border-bottom:1px solid var(--line);box-shadow:0 2px 18px #0004}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand .brand-logo{width:36px;height:36px;flex:none;filter:drop-shadow(0 0 8px rgba(56,189,248,.22))}
+.brand strong{display:block;font-size:15px;font-weight:700;letter-spacing:.03em;white-space:nowrap;text-transform:uppercase;color:#f8fafc}
+.brand small{display:block;color:#7b90ab;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase}
+.statusbar{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+.status{--sc:143 163 189;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:6px;
+  border:1px solid #24364f;background:#132033;font-size:10.5px;letter-spacing:.03em;white-space:nowrap;max-width:100%;min-width:0}
+.status .ico{width:13px;height:13px;color:rgb(var(--sc));stroke-width:1.8}
+.status .k{color:#9fb2c9;font-weight:500;text-transform:uppercase}
+.status .v{font-weight:700;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;color:rgb(var(--sc));min-width:0}
+.status .dot{width:6px;height:6px;border-radius:50%;background:rgb(var(--sc));flex:none}
 .status[data-state=ok]{--sc:52 211 153}
 .status[data-state=warn]{--sc:251 191 36}
-.status[data-state=err]{--sc:255 107 129}
+.status[data-state=err]{--sc:248 113 113}
 .status[data-state=busy]{--sc:167 139 250}
-button.status{cursor:pointer}
+#st-syslog[data-state=ok]{--sc:249 115 22}
+#st-syslog[data-state=ok] .v{color:#e2e8f0}
+button.status{cursor:pointer;transition:border-color .15s,background .15s}
+button.status:hover:not(:disabled){border-color:var(--line-2);background:#17273d}
 button.status:disabled{cursor:default;opacity:.65}
 .status[data-state=ok] .dot,.status[data-state=busy] .dot{animation:glow 2.4s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 6px rgb(var(--sc) / .04)}}
-.top-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-left:auto}
-.live{display:inline-flex;align-items:center;gap:7px;color:var(--mut);font-size:12.5px}
-.live i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
-.live[data-state=live] i{background:var(--ok);animation:blink 1.6s ease-in-out infinite}
-.live[data-state=down]{color:#ff9aa9}
-.live[data-state=down] i{background:var(--err)}
+.top-actions{display:grid;gap:6px}
+.live{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:6px;border:1px solid #24364f;background:#132033;
+  color:var(--mut);font-size:10.5px;letter-spacing:.03em;white-space:nowrap}
+.live .ico{width:13px;height:13px;flex:none}
+.live .k{font-weight:500;text-transform:uppercase;opacity:.92}
+.live .v{font-weight:700;text-transform:uppercase}
+.statusbar .live[data-state=live]{color:#4ade80;border-color:rgba(34,197,94,.48);background:rgba(22,101,52,.28)}
+.statusbar .live[data-state=paused],.statusbar .live[data-state=connecting]{color:#fbbf24;border-color:rgba(245,158,11,.42);background:rgba(120,53,15,.24)}
+.statusbar .live[data-state=down]{color:#f87171;border-color:rgba(239,68,68,.48);background:rgba(127,29,29,.28)}
 @keyframes blink{50%{opacity:.3}}
 
 /* ---------- buttons / fields ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;border-radius:9px;border:1px solid var(--line-2);
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;border-radius:6px;border:1px solid var(--line-2);
   background:var(--panel-3);color:var(--tx);font-weight:600;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,transform .05s}
 .btn:hover:not(:disabled){border-color:var(--acc);background:#1f3045}
 .btn:active:not(:disabled){transform:translateY(1px)}
@@ -72,14 +79,46 @@ button.status:disabled{cursor:default;opacity:.65}
 .btn-accent{border-color:rgba(124,92,255,.55);background:rgba(124,92,255,.14);color:#d6ccff}
 .btn-accent:hover:not(:disabled){border-color:#9d85ff;background:rgba(124,92,255,.26)}
 .btn-ghost{background:transparent}
-.btn-sm{padding:5px 10px;font-size:12.5px;border-radius:8px}
+.btn-sm{padding:5px 10px;font-size:11.5px;border-radius:5px}
 .link{background:none;border:0;padding:0;color:var(--acc);cursor:pointer;font-size:12px;text-decoration:underline;text-underline-offset:2px}
-.field{background:var(--bg-2);border:1px solid var(--line-2);border-radius:9px;padding:7px 11px;color:var(--tx);min-width:0;color-scheme:dark}
+.field{background:var(--bg-2);border:1px solid var(--line-2);border-radius:6px;padding:7px 11px;color:var(--tx);min-width:0;color-scheme:dark}
 .field:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px rgba(76,180,255,.2)}
 .field::placeholder,textarea::placeholder{color:var(--dim)}
 
 /* ---------- page layout ---------- */
-.page{max-width:1760px;margin:0 auto;padding:16px 20px 32px;display:grid;gap:16px}
+.app-shell{display:grid;grid-template-columns:196px minmax(0,1fr);min-height:calc(100vh - 60px)}
+.sidebar{position:sticky;top:60px;height:calc(100vh - 60px);display:flex;flex-direction:column;gap:14px;padding:14px 0 12px;
+  background:#0d1523;border-right:1px solid var(--line);overflow-y:auto}
+.side-nav{display:grid;gap:2px;margin-top:0}
+.nav-item{position:relative;display:flex;align-items:center;gap:11px;width:100%;padding:10px 16px;border:1px solid transparent;border-radius:0;
+  background:none;color:#9db0c7;text-align:left;white-space:nowrap;cursor:pointer;font-size:13px;transition:color .12s,background .12s}
+.nav-item .ico{width:16px;height:16px;color:#7890aa;stroke-width:1.7}
+.nav-item:hover{color:var(--tx);background:rgba(255,255,255,.04)}
+.nav-item[aria-current=page]{background:linear-gradient(90deg,rgba(56,189,248,.16),rgba(56,189,248,.03));border-color:transparent;color:#f8fafc;font-weight:500}
+.nav-item[aria-current=page]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc);box-shadow:0 0 10px rgba(56,189,248,.65)}
+.nav-item[aria-current=page] .ico{color:var(--acc)}
+.nav-item .n{margin-left:auto;color:var(--dim);font-size:10px}
+.nav-sep{height:1px;margin:6px 16px;background:rgba(31,49,73,.75)}
+.sidebar-footer{margin-top:auto;padding:10px 12px 0;border-top:1px solid rgba(31,49,73,.65);display:grid;gap:8px}
+.sidebar-tools{display:grid;gap:8px}
+.sidebar-tools>summary{display:flex;align-items:center;justify-content:space-between;width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:6px;
+  background:rgba(19,32,51,.65);color:var(--mut);font-size:11px;font-weight:600;cursor:pointer}
+.sidebar-tools>summary:hover{color:var(--tx);border-color:var(--line-2)}
+.sidebar-tools-body{display:grid;gap:10px;padding-top:8px}
+.sidebar-status{display:grid;gap:6px}
+.sidebar-status .status{justify-content:flex-start;width:100%}
+.sidebar-note{padding:0 2px;color:var(--dim);font-size:10px}
+.sidebar-note strong{display:block;color:var(--mut);font-weight:500;margin-bottom:2px}
+.page{width:100%;max-width:1800px;min-width:0;margin:0 auto;padding:16px 18px 18px}
+.workspace-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;scroll-margin-top:76px}
+.page[data-view="dashboard"] .workspace-bar{height:0;margin:0;padding:0;overflow:hidden;opacity:0;pointer-events:none}
+.workspace-title{display:flex;align-items:center;gap:10px}
+.workspace-title h1{font-size:14px;font-weight:600;letter-spacing:.02em}
+.workspace-title .eyebrow{color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.1em}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:stretch}
+.workspace-main{display:grid;gap:14px;min-width:0;align-content:start}
+.skip-link{position:fixed;top:-60px;left:12px;z-index:100;padding:8px 14px;background:var(--panel);border:1px solid var(--acc);border-radius:5px}
+.skip-link:focus{top:8px}
 .stale-banner{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border:1px solid rgba(251,191,36,.38);border-radius:10px;
   background:rgba(251,191,36,.07);color:#f6dfa0;font-size:13px}
 .stale-banner .ico{color:var(--warn);margin-top:2px}
@@ -109,25 +148,56 @@ button.status:disabled{cursor:default;opacity:.65}
 .trust{min-width:96px}
 .trust[aria-pressed=true]{border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.12);color:#a7f3d0}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.kpi{display:flex;flex-direction:column;gap:7px;min-width:0;min-height:112px;padding:13px 16px 14px;border:1px solid var(--line);border-radius:12px;
-  background:linear-gradient(180deg,var(--panel-2),var(--panel))}
-.kpi-label{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);font-weight:700}
-.kpi-value{font-size:34px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.kpi-sub{color:var(--mut);font-size:12.5px}
+.kpi{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;min-height:112px;padding:11px 13px 8px;border:1px solid var(--line);border-radius:8px;
+  background:linear-gradient(180deg,#131f32,#0f1827);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 4px 14px rgba(0,0,0,.28);overflow:hidden}
+.kpi-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
+.kpi-label{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:#8ea3be;font-weight:600;white-space:nowrap}
+.kpi-value{font-size:26px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.025em;color:#f8fafc}
+.kpi-sub{color:#6c829e;font-size:9.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;min-width:0}
 .kpi-sub .kpi-res{color:#6ee7b7}
-.kpi.alert{border-color:rgba(255,59,92,.55);box-shadow:inset 0 0 0 1px rgba(255,59,92,.12),0 0 26px rgba(255,59,92,.08)}
-.kpi.alert .kpi-value{color:#ff8095}
+.kpi-link{padding:0;border:0;background:none;color:var(--mut);font-size:10px;cursor:pointer;line-height:1}
+.kpi-link:hover{color:var(--acc)}
+.kpi.alert{border-color:rgba(239,68,68,.38)}
+.kpi.alert .kpi-value{color:#fca5a5}
+.sparkline{display:block;width:100%;height:32px;margin-top:auto;overflow:visible;color:var(--acc)}
+.sparkline .spark-area{fill:url(#spark-grad)}
+.sparkline .spark-line{fill:none;stroke:#38bdf8;stroke-width:1.75;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 4px rgba(56,189,248,.65))}
+.sparkline .spark-dot{display:none}
+.sparkline-glow-tip .spark-dot{display:block;fill:#e0f2fe;filter:drop-shadow(0 0 5px #38bdf8)}
+.format-breakdown{padding:0 16px 14px;display:grid;gap:8px}
+.format-breakdown h3{color:var(--mut);font-size:11px;font-weight:500}
 .stackbar{display:flex;gap:2px;height:8px;border-radius:99px;overflow:hidden;background:var(--panel-3)}
 .stackbar i{display:block;height:100%;min-width:4px}
 .legend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut)}
 .legend li{display:inline-flex;align-items:center;gap:6px}
 .legend b{color:var(--tx);font-variant-numeric:tabular-nums}
 .legend .sw{width:9px;height:9px;border-radius:3px;flex:none}
-.split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(380px,1fr);gap:16px;align-items:start}
-.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.panel{min-width:0;background:linear-gradient(180deg,#121d2f,#0f1928);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.28)}
 .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px 10px}
-.panel-head h2{font-size:16px;letter-spacing:.01em}
+.panel-head h2{font-size:13px;font-weight:600;letter-spacing:.01em}
+.panel-head h2 .ico{margin-right:6px;color:var(--acc)}
 .sub{color:var(--mut);font-size:12.5px}
+.telemetry{overflow:hidden}
+.telemetry .panel-head{align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.telemetry .panel-head h2{font-size:12.5px;font-weight:600;color:#e2e8f0}
+.telemetry-all{padding:4px 10px;font-size:11px;border-radius:5px;background:#162336;border-color:#263a54;color:#b8c7d9}
+.telemetry-all .ico{width:12px;height:12px}
+.telemetry-scope{font-size:11px;color:var(--dim);font-weight:400;margin-left:4px}
+.telemetry-list{display:grid}
+.telemetry-row{--c:56 189 248;--cf:#7dd3fc;display:grid;grid-template-columns:136px 110px minmax(0,1fr);align-items:center;gap:10px;width:100%;min-height:33px;padding:6px 14px;
+  border:0;border-bottom:1px solid rgba(31,49,73,.75);border-left:3px solid rgb(var(--c));background:rgba(15,25,40,.65);color:var(--tx);text-align:left;cursor:pointer;font:11.5px/1.4 var(--mono);transition:background .12s}
+.telemetry-row.sev-crit,.telemetry-row.sev-high{background:rgba(239,68,68,.13)}
+.telemetry-row.sev-med{background:rgba(245,158,11,.06)}
+.telemetry-row.sev-low,.telemetry-row.sev-info{--c:34 197 94;--cf:#4ade80}
+.telemetry-row:last-child{border-bottom:0}
+.telemetry-row:hover,.telemetry-row:focus-visible{background:rgb(var(--c) / .16)}
+.telemetry-row time{color:#8ba0ba;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.telemetry-row .badge{max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:1px 7px;border-radius:4px;font:700 9.5px/16px var(--font);letter-spacing:.04em;text-transform:uppercase;justify-self:start;
+  background:rgb(var(--c) / .16);border:1px solid rgb(var(--c) / .45);color:var(--cf)}
+.telemetry-summary{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b4c5da}
+.telemetry-summary .tsrc{color:#e2e8f0;font-weight:600}
+.telemetry-message{padding:24px 16px;color:var(--mut);text-align:center;font-size:12px}
+.telemetry-message.err{color:#ffadb9}
 
 /* ---------- findings feed ---------- */
 .filters{display:grid;gap:10px;padding:0 16px 12px;border-bottom:1px solid var(--line);scroll-margin-top:84px}
@@ -349,30 +419,56 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
   font:12px/1.55 var(--mono);white-space:pre-wrap;word-break:break-all}
 
 /* ---------- chat ---------- */
-.chat{position:sticky;top:70px;display:flex;flex-direction:column;height:calc(100vh - 88px);min-height:480px;scroll-margin-top:76px}
-.chat-ctx{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px;border-bottom:1px solid var(--line)}
-.chat-log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:14px 16px}
+.chat{position:sticky;top:76px;display:flex;flex-direction:column;height:calc(100vh - 96px);height:calc(100dvh - 96px);min-height:520px;scroll-margin-top:76px;overflow:hidden}
+.chat .panel-head{align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.chat .panel-head h2{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#f1f5f9;display:flex;align-items:center;gap:7px}
+.chat .panel-head h2 .ico{margin-right:0;color:var(--acc);width:16px;height:16px}
+.chat .panel-head .btn{padding:4px 6px;border-color:transparent;color:var(--mut)}
+.chat .panel-head .btn:hover:not(:disabled){color:var(--tx);background:rgba(255,255,255,.06);border-color:transparent}
+.chat-ctx{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px;border-bottom:1px solid var(--line)}
+.chat-ctx:not(:empty){padding:8px 12px}
+.chat-ctx:empty{display:none}
+.chat-ctx .chip{font-size:10px;padding:2px 7px}
+.chat-log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:14px 12px}
 .chat-empty{margin:auto;max-width:36ch;text-align:center;color:var(--mut)}
-.chat-empty .ico{width:34px;height:34px;color:var(--acc);margin-bottom:8px}
-.chat-empty h3{color:var(--tx);font-size:15px;margin-bottom:6px}
-.msg{max-width:94%;padding:10px 13px;border-radius:13px;overflow-wrap:anywhere}
-.msg.user{align-self:flex-end;background:#18486f;border:1px solid #25618f;border-bottom-right-radius:4px;white-space:pre-wrap}
-.msg.ai{align-self:flex-start;width:100%;background:var(--panel-2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.chat-empty .ico{width:40px;height:40px;padding:8px;box-sizing:content-box;color:var(--acc);margin-bottom:14px;background:#57cbe709;border:1px solid #57cbe727;border-radius:14px}
+.chat-empty h3{color:var(--tx);font-size:14px;margin-bottom:8px}
+.chat-empty p{font-size:12px;line-height:1.8}
+.chat-empty .model-note{margin-top:14px;font-size:10px;color:var(--dim);overflow-wrap:anywhere}
+.msg-row{display:flex;flex-direction:column;gap:4px}
+.msg-row.user{align-items:flex-end}
+.msg-row.ai{align-items:flex-start;width:100%}
+.msg-ai-wrap{display:flex;align-items:flex-start;gap:9px;width:100%}
+.msg-avatar{width:26px;height:26px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;
+  background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);color:var(--acc);margin-top:2px}
+.msg-avatar .ico{width:15px;height:15px}
+.msg{max-width:92%;padding:9px 12px;border-radius:8px;overflow-wrap:anywhere;font-size:12px;line-height:1.5}
+.msg.user{background:linear-gradient(135deg,#3b9eff,#257be8);border:1px solid rgba(96,179,255,.45);color:#fff;font-weight:500;white-space:pre-wrap;padding:8px 13px}
+.msg.ai{flex:1;min-width:0;max-width:100%;background:#1a2638;border:1px solid #2a3d57;padding:11px 13px}
 .msg.ai.err{border-color:rgba(255,107,129,.55)}
-.msg-ctx{margin-top:4px;font-size:11.5px;color:#a9cbe8}
-.msg-foot{display:flex;align-items:center;gap:12px;margin-top:6px;font-size:12px;color:var(--dim)}
-.msg-err{margin-top:6px;font-size:13px;color:#ff9aa9}
+.msg-title{font-size:12px;font-weight:700;color:#f8fafc;margin-bottom:4px}
+.msg-time{font-size:10px;color:#6d829c;padding-right:2px}
+.msg-ctx{margin-top:4px;font-size:11px;color:#dbeafe}
+.msg-foot{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;margin-top:4px;padding-left:35px;font-size:10px;color:#6d829c}
+.msg-err{margin-top:6px;font-size:12.5px;color:#ff9aa9}
 .typing{display:inline-flex;gap:4px;padding:6px 2px}
 .typing i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:bounce 1.1s ease-in-out infinite}
 .typing i:nth-child(2){animation-delay:.15s}
 .typing i:nth-child(3){animation-delay:.3s}
 @keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
-.quick{display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px 0;border-top:1px solid var(--line)}
+.chat-prompts{border-top:1px solid var(--line)}
+.chat-prompts summary{padding:7px 12px;color:var(--mut);font-size:10.5px;cursor:pointer}
+.quick{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px;max-height:190px;overflow:auto}
 .quick button{padding:4px 11px;border-radius:999px;border:1px solid var(--line-2);background:var(--panel-3);color:#c3d3e4;font-size:12.5px;cursor:pointer;transition:border-color .15s,background .15s}
 .quick button:hover:not(:disabled){border-color:var(--acc);background:#1f3045}
 .quick button:disabled{opacity:.5;cursor:not-allowed}
-.chat-form{display:flex;align-items:flex-end;gap:8px;padding:10px 16px 14px}
-.chat-form textarea{flex:1;min-height:40px;max-height:160px;resize:none;padding:9px 12px;line-height:1.45}
+.chat-form{padding:10px 12px 12px;border-top:1px solid var(--line)}
+.chat-input-wrap{display:flex;align-items:center;gap:6px;background:#0b1322;border:1px solid #24364f;border-radius:6px;padding:4px 6px 4px 10px;transition:border-color .15s,box-shadow .15s}
+.chat-input-wrap:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px rgba(56,189,248,.16)}
+.chat-form textarea{flex:1;min-height:28px;max-height:140px;resize:none;padding:4px 2px;line-height:1.45;font-size:12px;background:transparent;border:0;box-shadow:none}
+.chat-form textarea:focus{outline:none;box-shadow:none}
+.chat-form .btn{padding:6px;background:transparent;border:0;color:#7f95b0;border-radius:5px}
+.chat-form .btn:hover:not(:disabled){color:var(--acc);background:rgba(56,189,248,.1)}
 
 /* ---------- rendered markdown ---------- */
 .md>:first-child{margin-top:0}
@@ -486,19 +582,54 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
 @keyframes rise{from{transform:translateY(-8px);opacity:0}}
 
 /* ---------- responsive ---------- */
-@media (max-width:1180px){
-  .split{grid-template-columns:minmax(0,1fr)}
-  .chat{position:static;height:min(78vh,760px)}
+@media (max-width:1240px){
+  .app-shell{grid-template-columns:178px minmax(0,1fr)}
+  .dashboard-grid{grid-template-columns:minmax(0,1fr) 280px;gap:12px}
+  .page{padding:14px}
+  .topbar{gap:14px;padding:10px 14px}
+  .brand strong{font-size:13px}
+  .brand .brand-logo{width:32px;height:32px}
+  .status,.live{font-size:9.5px;gap:5px;padding:5px 8px}
+  .statusbar{gap:6px}
+  .kpi{padding:10px 11px 8px;min-height:108px}
+  .kpi-label{font-size:9px}
+  .kpi-value{font-size:23px}
+  .nav-item{font-size:12px;padding:9px 12px;gap:9px}
 }
-@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.lb-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1000px){
+  .dashboard-grid{grid-template-columns:minmax(0,1fr)}
+  .chat{position:static;height:min(78vh,760px)}
+  .statusbar .live .k{display:none}
+}
+@media (max-width:900px){.lb-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+  .topbar{position:static;flex-wrap:wrap;gap:10px}
+  .statusbar{flex-basis:100%;justify-content:flex-start;flex-wrap:wrap}
+  .app-shell{display:block}
+  .sidebar{position:static;height:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+  .nav-sep,.sidebar-note{display:none}
+  .sidebar-footer{padding:8px 0 0;border-top:0}
+  .sidebar-status{display:flex;gap:6px;flex-wrap:wrap}
+  .sidebar-status .status{width:auto}
+  .top-actions{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
+  .side-nav{display:flex;gap:4px;margin:0;overflow-x:auto;padding:2px}
+  .nav-item{width:auto;padding:8px 10px;font-size:11.5px;border-radius:6px}
+  .nav-item[aria-current=page]::before{left:8px;right:8px;top:auto;bottom:0;width:auto;height:2px}
+  .workspace-title .eyebrow{display:none}
+  .workspace-bar{gap:10px}
+}
 @media (max-width:640px){
   .topbar{position:static;padding:10px 12px}
   .toasts{top:12px;right:12px;width:calc(100vw - 24px)}
   .page{padding:12px 12px 28px}
-  .kpis{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi-label{font-size:9px}
+  .kpi-value{font-size:24px}
+  .telemetry-row{gap:6px;grid-template-columns:72px 86px minmax(0,1fr);padding:8px 10px}
+  .telemetry .panel-head{flex-wrap:wrap;gap:7px}
+  .telemetry-scope{display:block;margin-top:3px}
   .fw-stat .n{font-size:18px}
   .fw-stat .k{font-size:10px;letter-spacing:.04em}
-  .top-actions{width:100%;justify-content:space-between;margin-left:0}
   .field,.chat-form textarea{font-size:16px}
   .card-meta{margin-left:0;width:100%}
 }
@@ -506,35 +637,95 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
 .tools-menu{position:relative}
 .tools-menu summary{list-style:none;cursor:pointer}
 .tools-menu summary::-webkit-details-marker{display:none}
-.tools-menu[open] .tools-list{position:absolute;right:0;top:calc(100% + 8px);z-index:40;display:grid;min-width:220px;gap:6px;padding:8px;
-  border:1px solid var(--line-2);border-radius:10px;background:var(--panel);box-shadow:0 12px 30px #0009}
+.tools-menu[open] .tools-list{display:grid;gap:6px;padding:4px 0}
 .tools-list a,.tools-list button{justify-content:flex-start;width:100%}
-.map-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,.8fr);gap:12px;padding:0 16px 16px}
-.map-frame{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#0b1520}
-.map-svg{display:block;width:100%;height:auto;min-height:300px;touch-action:none;cursor:grab}
+#threat-map{overflow:hidden}
+#threat-map>.panel-head{align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.page[data-view="dashboard"] #threat-map>.panel-head{display:none}
+.map-head-actions{display:flex;align-items:center;gap:6px}
+.map-head-actions .btn{padding:4px 7px}
+.map-layout{display:grid}
+.map-frame{position:relative;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,rgba(28,63,98,.35),transparent 68%),#0b1220}
+.map-svg{display:block;width:100%;height:clamp(250px,36vh,360px);touch-action:none;cursor:grab}
+.page[data-view=map] .map-svg{height:clamp(340px,60vh,700px)}
 .map-svg:active{cursor:grabbing}
-.map-country{fill:#1a2a3a;stroke:#33475f;stroke-width:.7;vector-effect:non-scaling-stroke;cursor:pointer}
-.map-country:hover{fill:#2b4660}
-.map-flow{fill:none;stroke:#ff647f;stroke-width:1.6;opacity:.65;vector-effect:non-scaling-stroke}
-.map-node{stroke:#0a0e14;stroke-width:1.5;cursor:pointer}
-.map-hub{fill:#4cb4ff;stroke:#d9f0ff;stroke-width:2}
-.map-sidebar{display:grid;align-content:start;gap:10px;max-height:520px;overflow:auto}
-.map-sidebar h3{font-size:13px}
+.map-grid{fill:none;stroke:rgba(148,163,184,.06);stroke-width:.6;vector-effect:non-scaling-stroke}
+.map-country{fill:#243447;stroke:#394f69;stroke-width:.45;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .12s}
+.map-country:hover,.map-country:focus{fill:#334c66;outline:none;stroke:var(--acc);stroke-width:1}
+.map-flow{fill:none;stroke:#38bdf8;stroke-width:1.4;opacity:.75;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 4px rgba(56,189,248,.65))}
+.map-flow.map-flow-crit{stroke:#ef4444;stroke-dasharray:4 3.5;opacity:.85;filter:drop-shadow(0 0 4px rgba(239,68,68,.55))}
+.map-halo{pointer-events:none}
+.map-node{stroke:#e0f2fe;stroke-width:1;cursor:pointer;filter:drop-shadow(0 0 5px rgba(56,189,248,.85))}
+.map-node.crit{stroke:#fecaca;filter:drop-shadow(0 0 6px rgba(239,68,68,.9))}
+.map-node:focus{outline:none;stroke:#fff;stroke-width:3}
+.map-hub-ring{fill:rgba(56,189,248,.16);stroke:rgba(56,189,248,.55);stroke-width:1;pointer-events:none}
+.map-hub-pin{fill:#38bdf8;stroke:#e0f2fe;stroke-width:1.3;filter:drop-shadow(0 0 8px rgba(56,189,248,.95));cursor:default}
+.map-hub-dot{fill:#0a111e;pointer-events:none}
+.map-zoom{position:absolute;left:12px;top:12px;display:grid;border:1px solid rgba(56,82,114,.75);border-radius:6px;overflow:hidden;background:rgba(15,25,40,.88);backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.map-zoom button{width:28px;height:27px;padding:0;border:0;background:transparent;color:#cbd5e1;cursor:pointer;font-size:15px;display:grid;place-items:center}
+.map-zoom button+button{border-top:1px solid rgba(31,49,73,.9)}
+.map-zoom button:hover{background:rgba(56,189,248,.15);color:var(--acc)}
+.map-zoom .ico{width:13px;height:13px}
+.map-title-pill{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid rgba(56,82,114,.75);border-radius:6px;
+  background:rgba(15,25,40,.88);backdrop-filter:blur(6px);color:#e2e8f0;font-size:11.5px;font-weight:500;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.map-title-pill:hover{border-color:var(--acc);color:#fff}
+.map-title-pill .ico{color:#94a3b8;width:14px;height:14px}
+.map-right-overlays{position:absolute;right:12px;top:12px;width:200px;display:grid;gap:8px;pointer-events:auto}
+.map-inset{padding:10px 11px;border:1px solid rgba(56,82,114,.75);border-radius:6px;background:rgba(15,25,40,.88);backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.42)}
+.map-inset h3{font-size:10.5px;font-weight:600;color:#e2e8f0;margin-bottom:8px}
+.asn-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.asn-list li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:3px 6px;font-size:9.5px;color:var(--mut)}
+.asn-rank{color:var(--dim);font-variant-numeric:tabular-nums;font-weight:600}
+.asn-list .asn-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cbd5e1}
+.asn-list b{font-weight:600;color:#f1f5f9;font-variant-numeric:tabular-nums}
+.asn-track{grid-column:1/-1;height:4px;background:rgba(51,65,85,.55);border-radius:99px;overflow:hidden}
+.asn-track i{display:block;height:100%;background:linear-gradient(90deg,#0ea5e9,#38bdf8);box-shadow:0 0 8px rgba(56,189,248,.5);border-radius:99px}
+.map-inset .sub{font-size:10px}
+.map-geoip-pill{padding:6px 10px;border:1px solid rgba(56,82,114,.75);border-radius:6px;background:rgba(15,25,40,.88);backdrop-filter:blur(6px);
+  color:#cbd5e1;font-size:10px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.map-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:7px 14px;border-top:1px solid var(--line);background:#0f1928}
+.page[data-view="dashboard"] .map-footer{display:none}
+.map-legend{display:flex;align-items:center;flex-wrap:wrap;gap:12px;color:var(--mut);font-size:10px}
+.map-legend span{display:inline-flex;align-items:center;gap:5px}
+.map-legend i{width:6px;height:6px;border-radius:50%}
+.map-details{border-top:1px solid var(--line)}
+.map-details>summary{padding:6px 12px;color:var(--mut);font-size:11px;cursor:pointer}
+.map-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-height:300px;overflow:auto;padding:8px 12px 12px}
+.map-sidebar h3{font-size:11px;margin-bottom:6px}
 .map-list{display:grid;gap:5px;margin:0;padding:0;list-style:none}
 .map-list button{width:100%;justify-content:space-between;text-align:left;white-space:normal}
-.map-banner{margin:0 16px 12px;padding:10px 12px;border:1px solid #fbbf2466;border-radius:9px;background:#fbbf2410;color:#f8dfa0}
-.map-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 16px 12px}
+.map-banner{margin:10px 12px;padding:8px 10px;border:1px solid #fbbf2444;border-radius:5px;background:#fbbf2409;color:#e6ca88;font-size:11px}
+.map-banner .btn{font-size:10px;padding:3px 6px;margin-left:4px}
+.map-controls{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:11px}
+.map-controls .field{font-size:11px;padding:4px 6px}
 .map-filter-chip{margin:0 16px 12px}
 .time-presets{display:flex;gap:5px;align-items:center}
+.time-presets .sub{font-size:10px;margin-right:4px}
+.time-presets .btn{padding:3px 9px;font-size:10px;border-color:transparent;background:transparent;color:var(--mut)}
 .time-presets .btn[aria-pressed=true]{border-color:var(--acc);color:#c4e3ff;background:#4cb4ff22}
 .internal-strip{margin:0 16px 12px;padding:10px 12px;border:1px solid var(--line-2);border-radius:9px;background:var(--panel-2)}
 .group-card{padding:12px;border:1px solid var(--line);border-left:4px solid rgb(var(--c));border-radius:10px;background:var(--panel-2)}
 .group-card h3{font-size:14px}.group-card .toolbar{margin-top:8px}
-@media(max-width:900px){.map-layout{grid-template-columns:1fr}.map-sidebar{max-height:280px}}
+@media(max-width:640px){
+  .map-right-overlays{width:142px;right:8px;top:8px;gap:5px}
+  .map-inset{padding:7px}
+  .map-inset h3{font-size:9px;margin-bottom:5px}
+  .asn-list{gap:4px}
+  .map-geoip-pill{font-size:9px;padding:4px 6px}
+  .map-title-pill{left:8px;bottom:8px;padding:4px 8px;font-size:10px}
+  .map-svg{height:240px}
+  .map-sidebar{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="spark-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8.3-8 9-4.8-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></symbol>
@@ -557,55 +748,96 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19L12 3.5z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
   <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6h14M5 18h14"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M2 12h4l3-8 6 16 3-8h4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M10 3h4l1 3 3-1 2 3-2 3 2 3-2 3-3-1-1 3h-4l-1-3-3 1-2-3 2-3-2-3 2-3 3 1z"/><circle cx="12" cy="11" r="3"/></symbol>
+  <symbol id="i-firewall" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 14.5h18M9 4v5.5M15 9.5v5M9 14.5V20"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c2.5 3 5 5.6 5 9a5 5 0 01-10 0c0-2 .8-3.8 2-5.2.3 1.4 1.2 2.2 2.2 2.5C11 6.8 11.4 4.8 12 3z"/><path d="M12 13.5c1.1 1 1.8 2 1.8 3.2a1.8 1.8 0 01-3.6 0c0-1.2.7-2.2 1.8-3.2z"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></symbol>
 </svg>
 
 <noscript><p style="padding:24px;color:#ff9aa9">{{ boot['title'] }} needs JavaScript enabled.</p></noscript>
+<a class="skip-link" href="#workspace" data-act="skip-workspace">Skip to workspace</a>
 
 <header class="topbar">
   <div class="brand">
     <svg class="brand-logo" viewBox="0 0 512 512" aria-hidden="true">
       <defs>
-        <linearGradient id="apex-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17283d"/><stop offset="1" stop-color="#0a0e14"/></linearGradient>
-        <linearGradient id="apex-mark" gradientUnits="userSpaceOnUse" x1="128" y1="96" x2="384" y2="416"><stop offset="0" stop-color="#4cb4ff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>
+        <linearGradient id="apex-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16263d"/><stop offset="1" stop-color="#0a111e"/></linearGradient>
+        <linearGradient id="apex-mark" gradientUnits="userSpaceOnUse" x1="140" y1="84" x2="372" y2="420"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
       </defs>
-      <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#apex-bg)" stroke="#2b3d54" stroke-width="8"/>
-      <g fill="none" stroke="url(#apex-mark)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"><path d="M128 384 256 128 384 384"/><path d="M172 296H340"/></g>
-      <g fill="#0e1622" stroke="url(#apex-mark)" stroke-width="22"><circle cx="256" cy="128" r="34"/><circle cx="128" cy="384" r="30"/><circle cx="384" cy="384" r="30"/></g>
-      <circle cx="256" cy="296" r="22" fill="#4cb4ff"/>
+      <path d="M256 32L432 104v144c0 112-76 206-176 232C156 454 80 360 80 248V104L256 32z" fill="url(#apex-bg)" stroke="url(#apex-mark)" stroke-width="20" stroke-linejoin="round"/>
+      <g fill="none" stroke="#38bdf8" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"><path d="M168 354L256 146l88 208"/><path d="M196 292h120"/></g>
     </svg>
-    <strong>{{ boot['title'] }}<span class="ver">v{{ boot['version'] }}</span></strong>
+    <div><strong>{{ boot['title'] }}</strong><small>By Cybertek Dynamics</small></div>
   </div>
   <div class="statusbar" role="status" aria-label="System status">
-    <span class="status" id="st-ollama" data-state="unknown" title="Checking the Ollama connection..."><i class="dot"></i><span class="k">Ollama</span><span class="v">checking...</span></span>
-    <span class="status" id="st-syslog" data-state="unknown" title="Syslog collector"><i class="dot"></i><span class="k">Syslog</span><span class="v">UDP {{ boot['syslog_port'] }}</span></span>
-    <button class="status" id="st-opnsense" type="button" data-act="opnsense-ping" data-state="unknown" title="Checking the firewall API connection... Click to test it now."><i class="dot"></i><span class="k"><span data-fw-label>{{ boot.firewall_provider_label }}</span>:</span><span class="v">checking...</span></button>
-    <span class="status" id="st-queue" data-state="unknown" title="Background AI scan queue"><i class="dot"></i><span class="k">AI Queue:</span><span class="v">...</span></span>
-    <button class="status" id="st-auto-scan" type="button" data-act="auto-scan" disabled><i class="dot"></i><span class="k">Auto-Scan:</span><span class="v">...</span></button>
-  </div>
-  <div class="top-actions">
-    <button class="btn btn-sm" type="button" data-act="settings-open">Settings &amp; Rules</button>
-    <button class="btn btn-sm" type="button" data-act="digest-open">Daily Digest</button>
-    <details class="tools-menu">
-      <summary class="btn btn-sm">Tools &amp; Exports ▾</summary>
-      <div class="tools-list">
-        <span class="status" id="st-model" data-state="unknown" title="Configured Ollama model"><i class="dot"></i><span class="k">Model</span><span class="v">{{ boot['model'] }}</span></span>
-        <span class="live" id="live" data-state="connecting"><i></i><span>connecting...</span></span>
-        <a class="btn btn-sm btn-ghost" href="/api/blocklist.txt" target="_blank" rel="noopener noreferrer">blocklist.txt</a>
-        <button class="btn btn-sm btn-ghost" id="btn-copy-blocklist-url" type="button" data-act="copy-blocklist-url">Blocklist URL</button>
-        <button class="btn btn-sm" id="btn-copy-ips" type="button" data-act="copy-ips">Copy Threat IPs</button>
-        <button class="btn btn-sm" id="btn-blocks" type="button" data-act="blocks-open" aria-haspopup="dialog"
-                {% if not boot.firewall_configured %}hidden{% endif %}>Active Blocks <span class="n" id="blocks-count"></span></button>
-        <button class="btn btn-sm btn-ghost" id="btn-update-geoip" type="button" data-act="update-geoip"
-                {% if not boot['geoip_auto_update_configured'] %}hidden{% endif %}>Update GeoIP</button>
-        <button class="btn btn-sm btn-ghost" id="btn-test-discord" type="button" data-act="test-discord"
-                {% if not boot['discord_enabled'] %}hidden{% endif %}>Test Notification</button>
-      </div>
-    </details>
+    <span class="status" id="st-ollama" data-state="unknown" title="Checking the Ollama connection..."><svg class="ico" aria-hidden="true"><use href="#i-bot"/></svg><span class="k">Local Ollama:</span><span class="v">checking...</span></span>
+    <button class="status" id="st-opnsense" type="button" data-act="opnsense-ping" data-state="unknown" title="Checking the firewall API connection... Click to test it now."><svg class="ico" aria-hidden="true"><use href="#i-firewall"/></svg><span class="k"><span data-fw-label>{{ boot.firewall_provider_label }}</span>:</span><span class="v">checking...</span></button>
+    <span class="status" id="st-syslog" data-state="unknown" title="Syslog collector"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg><span class="k">Suricata Ingest:</span><span class="v">{{ boot['syslog_port'] }}/UDP</span></span>
+    <span class="live" id="live" data-state="connecting" role="status"><svg class="ico" aria-hidden="true"><use href="#i-check-circle"/></svg><span class="k">System:</span><span class="v">connecting...</span></span>
   </div>
 </header>
 
-<main class="page">
-  <section class="panel hunt" aria-labelledby="hunt-title">
+<div class="app-shell">
+<aside class="sidebar" aria-label="Application sidebar">
+  <nav class="side-nav" aria-label="Main navigation">
+    <button class="nav-item" type="button" data-act="view" data-view="dashboard" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg>Dashboard</button>
+    <button class="nav-item" type="button" data-act="view" data-view="feed"><svg class="ico" aria-hidden="true"><use href="#i-activity"/></svg>Live Log Stream</button>
+    <button class="nav-item" type="button" data-act="view" data-view="map"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg>World Threat Map</button>
+    <button class="nav-item" type="button" data-act="view" data-view="copilot"><svg class="ico" aria-hidden="true"><use href="#i-bot"/></svg>AI Triage Copilot</button>
+    <button class="nav-item" type="button" data-act="view" data-view="firewall"><svg class="ico" aria-hidden="true"><use href="#i-firewall"/></svg><span><span data-fw-label>{{ boot.firewall_provider_label }}</span> Rules</span></button>
+    <button class="nav-item" type="button" data-act="settings-open" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg>Settings</button>
+    <div class="nav-sep" role="separator"></div>
+    <button class="nav-item" type="button" data-act="view" data-view="assets"><svg class="ico" aria-hidden="true"><use href="#i-host"/></svg>Asset Inventory<span class="n" id="assets-count"></span></button>
+  </nav>
+  <div class="sidebar-footer">
+    <details class="tools-menu sidebar-tools">
+      <summary><span>System &amp; Tools</span><span>▾</span></summary>
+      <div class="sidebar-tools-body">
+        <div class="sidebar-status" aria-label="AI processing status">
+          <span class="status" id="st-queue" data-state="unknown" title="Background AI scan queue"><i class="dot"></i><span class="k">AI Queue:</span><span class="v">...</span></span>
+          <button class="status" id="st-auto-scan" type="button" data-act="auto-scan" disabled><i class="dot"></i><span class="k">Auto-Scan:</span><span class="v">...</span></button>
+        </div>
+        <div class="top-actions">
+          <button class="btn btn-sm btn-ghost" type="button" data-act="digest-open"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>Daily Digest</button>
+          <div class="tools-list">
+            <span class="status" id="st-model" data-state="unknown" title="Configured Ollama model"><i class="dot"></i><span class="k">Model</span><span class="v">{{ boot['model'] }}</span></span>
+            <a class="btn btn-sm btn-ghost" href="/api/blocklist.txt" target="_blank" rel="noopener noreferrer">blocklist.txt</a>
+            <button class="btn btn-sm btn-ghost" id="btn-copy-blocklist-url" type="button" data-act="copy-blocklist-url">Blocklist URL</button>
+            <button class="btn btn-sm" id="btn-copy-ips" type="button" data-act="copy-ips">Copy Threat IPs</button>
+            <button class="btn btn-sm" id="btn-blocks" type="button" data-act="blocks-open" aria-haspopup="dialog"
+                    {% if not boot.firewall_configured %}hidden{% endif %}>Active Blocks <span class="n" id="blocks-count"></span></button>
+            <button class="btn btn-sm btn-ghost" id="btn-update-geoip" type="button" data-act="update-geoip"
+                    {% if not boot['geoip_auto_update_configured'] %}hidden{% endif %}>Update GeoIP</button>
+            <button class="btn btn-sm btn-ghost" id="btn-test-discord" type="button" data-act="test-discord"
+                    {% if not boot['discord_enabled'] %}hidden{% endif %}>Test Notification</button>
+          </div>
+        </div>
+        <p class="sidebar-note"><strong>Local intelligence. Your network.</strong>Apex AI &middot; v{{ boot['version'] }}</p>
+      </div>
+    </details>
+  </div>
+</aside>
+
+<main class="page" id="workspace" data-view="dashboard" tabindex="-1">
+  <div class="workspace-bar">
+    <div class="workspace-title"><span class="eyebrow">Security operations</span><h1 id="workspace-title">Dashboard</h1></div>
+    <div class="time-presets" role="group" aria-label="Global time window">
+      <span class="sub">Window</span>
+      <button class="btn btn-sm" type="button" data-act="time-window" data-hours="1">1h</button>
+      <button class="btn btn-sm" type="button" data-act="time-window" data-hours="24" aria-pressed="true">24h</button>
+      <button class="btn btn-sm" type="button" data-act="time-window" data-hours="168">7d</button>
+      <button class="btn btn-sm" type="button" data-act="time-window" data-hours="720">30d</button>
+      <button class="btn btn-sm" type="button" data-act="time-window" data-hours="0">All</button>
+    </div>
+  </div>
+  <div class="dashboard-grid">
+  <div class="workspace-main">
+  <section class="panel hunt" data-views="copilot" aria-labelledby="hunt-title" hidden>
     <h2 id="hunt-title">Ask Across Logs</h2>
     <form id="hunt-form">
       <input class="field" id="hunt-question" required maxlength="2000" aria-label="Natural-language log search"
@@ -621,45 +853,93 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
     <span id="stale-text"></span>
     <button type="button" class="toast-x" data-act="dismiss-stale" aria-label="Dismiss this warning" title="Dismiss">&times;</button>
   </div>
-  <nav class="viewbar" aria-label="Dashboard view">
-    <div class="seg" role="group" aria-label="View">
-      <button type="button" data-act="view" data-view="feed" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Live Feed</button>
-      <button type="button" data-act="view" data-view="map" aria-pressed="false">Threat Map</button>
-      <button type="button" data-act="view" data-view="assets" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-host"/></svg>Assets<span class="n" id="assets-count"></span></button>
-    </div>
-    <div class="time-presets" role="group" aria-label="Global time window">
-      <span class="sub">Window</span>
-      <button class="btn btn-sm" type="button" data-act="time-window" data-hours="1">1h</button>
-      <button class="btn btn-sm" type="button" data-act="time-window" data-hours="24" aria-pressed="true">24h</button>
-      <button class="btn btn-sm" type="button" data-act="time-window" data-hours="168">7d</button>
-      <button class="btn btn-sm" type="button" data-act="time-window" data-hours="720">30d</button>
-      <button class="btn btn-sm" type="button" data-act="time-window" data-hours="0">All</button>
-    </div>
-  </nav>
+  <div class="map-filter-chip sub" id="map-filter-chip" hidden></div>
+  <section class="kpis" id="overview-metrics" data-views="dashboard" aria-label="Key metrics">
+    <article class="kpi">
+      <div class="kpi-top"><div class="kpi-label">Total Events:</div><div class="kpi-sub" id="kpi-total-sub">Waiting...</div></div>
+      <div class="kpi-value" id="kpi-total">-</div>
+      <svg class="sparkline" data-trend="total_events" viewBox="0 0 160 28" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </article>
+    <article class="kpi" id="kpi-ch-card">
+      <div class="kpi-top"><div class="kpi-label">Threat Alerts:</div><div class="kpi-sub" id="kpi-ch-sub">Critical / high</div></div>
+      <div class="kpi-value" id="kpi-ch">-</div>
+      <svg class="sparkline" data-trend="critical_high" viewBox="0 0 160 28" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </article>
+    <article class="kpi" id="kpi-triaged-card">
+      <div class="kpi-top"><div class="kpi-label">AI Triaged:</div><div class="kpi-sub" id="kpi-triaged-sub">Waiting...</div></div>
+      <div class="kpi-value" id="kpi-triaged">-</div>
+      <svg class="sparkline sparkline-glow-tip" data-trend="ai_findings" viewBox="0 0 160 28" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </article>
+    <article class="kpi" id="kpi-blocked-card">
+      <div class="kpi-top"><div class="kpi-label"><span data-fw-label>{{ boot.firewall_provider_label }}</span> Blocked:</div><button class="kpi-link" type="button" data-act="view" data-view="firewall" title="Manage firewall blocks">Rules &rarr;</button></div>
+      <div class="kpi-value" id="kpi-blocked">-</div>
+      <div class="kpi-sub" id="kpi-blocked-sub">Checking firewall...</div>
+      <svg class="sparkline" data-trend="blocks" viewBox="0 0 160 28" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </article>
+  </section>
 
-  <section class="panel" id="threat-map" aria-labelledby="map-title">
+  <section class="panel" id="threat-map" data-views="dashboard map" aria-labelledby="map-title">
     <div class="panel-head">
-      <div><h2 id="map-title">World Threat Map</h2><p class="sub">Offline GeoIP source-to-destination flows</p></div>
-      <button class="btn btn-sm" type="button" data-act="map-refresh">Refresh map</button>
+      <h2 id="map-title"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg>World Threat Map</h2>
+      <div class="map-head-actions">
+        <button class="btn btn-sm btn-ghost" type="button" data-act="map-options" aria-expanded="false" aria-controls="map-options">Filters</button>
+        <button class="btn btn-sm btn-ghost" type="button" data-act="map-refresh" title="Refresh map" aria-label="Refresh map"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      </div>
     </div>
     <div class="map-banner" id="map-banner" hidden></div>
-    <div class="map-controls">
+    <div class="map-controls" id="map-options" hidden>
       <label class="check"><input type="checkbox" id="map-arcs" checked> Show Flow Arcs</label>
       <label class="check"><input type="checkbox" id="map-hide-blocked"> Hide Already-Blocked IPs</label>
       <label class="sub">Severity <select class="field" id="map-severity"><option value="">All</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select></label>
       <button class="btn btn-sm" type="button" data-act="map-collapse">Collapse map</button>
     </div>
-    <div class="map-filter-chip sub" id="map-filter-chip" hidden></div>
     <div class="map-layout" id="map-layout">
-      <div class="map-frame"><svg class="map-svg" id="world-map" viewBox="0 0 1000 500" role="img" aria-label="Interactive world map"></svg></div>
+      <div class="map-frame">
+        <svg class="map-svg" id="world-map" viewBox="0 0 1000 500" role="group" aria-label="Interactive world threat map"></svg>
+        <div class="map-zoom" role="group" aria-label="Map controls">
+          <button type="button" data-act="map-zoom" data-factor="1.25" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" data-act="map-zoom" data-factor="0.8" aria-label="Zoom out" title="Zoom out">&minus;</button>
+          <button type="button" data-act="map-reset" aria-label="Reset map view" title="Reset map view"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+          <button type="button" data-act="map-options" aria-label="Map filters" title="Map filters" aria-expanded="false" aria-controls="map-options"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></button>
+        </div>
+        <button type="button" class="map-title-pill" data-act="view" data-view="map" title="Open full World Threat Map">
+          <svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg><span>World Threat Map</span>
+        </button>
+        <div class="map-right-overlays">
+          <section class="map-inset" aria-labelledby="asn-title">
+            <h3 id="asn-title">Top Inbound Threat ASNs</h3>
+            <ol class="asn-list" id="map-asns"><li class="sub">Waiting for GeoIP data...</li></ol>
+          </section>
+          <div class="map-geoip-pill"><span id="map-geoip-state">GeoIP Resolution (MaxMind)</span></div>
+        </div>
+      </div>
+      <div class="map-footer">
+        <div class="map-legend" aria-label="Map legend">
+          <span><i style="background:#ef4444"></i>Critical / High</span>
+          <span><i style="background:#38bdf8"></i>Other activity</span>
+          <span><i style="background:#64748b"></i>Blocked</span>
+        </div>
+        <span class="map-geoip"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg><span>Offline Natural Earth + MaxMind GeoIP</span></span>
+      </div>
+      <details class="map-details" data-views="map" hidden>
+      <summary>Explore origins &amp; targeted destinations</summary>
       <aside class="map-sidebar">
         <section><h3>Targeted Destinations</h3><ul class="map-list" id="map-destinations"></ul></section>
         <section><h3>Top Origins</h3><ul class="map-list" id="map-origins"></ul></section>
       </aside>
+      </details>
     </div>
   </section>
 
-  <section class="panel view" id="view-assets" aria-labelledby="assets-title" hidden>
+  <section class="panel telemetry" data-views="dashboard" aria-labelledby="telemetry-title">
+    <div class="panel-head">
+      <h2 id="telemetry-title">Live Telemetry Ingestion (Suricata EVE / <span data-fw-label>{{ boot.firewall_provider_label }}</span> filterlog)<span class="telemetry-scope" id="telemetry-scope"></span></h2>
+      <button class="btn btn-sm telemetry-all" id="telemetry-show-all" type="button" data-act="view" data-view="feed"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg>Show All</button>
+    </div>
+    <div class="telemetry-list" id="telemetry-list"><p class="telemetry-message">Loading recent findings...</p></div>
+  </section>
+
+  <section class="panel view" id="view-assets" data-views="assets" aria-labelledby="assets-title" hidden>
     <div class="panel-head">
       <div>
         <h2 id="assets-title">Asset &amp; Topology Inventory</h2>
@@ -689,32 +969,8 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
     </div>
   </section>
 
-  <div class="view" id="view-feed">
-  <section class="kpis" aria-label="Key metrics">
-    <article class="kpi">
-      <div class="kpi-label">Total Logs</div>
-      <div class="kpi-value" id="kpi-total">-</div>
-      <div class="kpi-sub" id="kpi-total-sub">Waiting for data...</div>
-    </article>
-    <article class="kpi" id="kpi-ch-card">
-      <div class="kpi-label">Open Critical / High Issues</div>
-      <div class="kpi-value" id="kpi-ch">-</div>
-      <div class="kpi-sub" id="kpi-ch-sub">&nbsp;</div>
-    </article>
-    <article class="kpi">
-      <div class="kpi-label">Triaged Findings</div>
-      <div class="kpi-value" id="kpi-triaged">-</div>
-      <div class="stackbar" id="kpi-sev-bar" aria-hidden="true"></div>
-      <div class="kpi-sub" id="kpi-triaged-sub">&nbsp;</div>
-    </article>
-    <article class="kpi">
-      <div class="kpi-label">Log Format Breakdown</div>
-      <div class="stackbar" id="kpi-fmt-bar" aria-hidden="true"></div>
-      <ul class="legend" id="kpi-fmt-legend"></ul>
-    </article>
-  </section>
-
-  <section class="panel timeline" id="timeline" aria-labelledby="tl-title">
+  <div class="view" id="view-feed" data-views="feed firewall" hidden>
+  <section class="panel timeline" id="timeline" data-views="feed" aria-labelledby="tl-title">
     <div class="tl-head">
       <h2 id="tl-title">Last 24 Hours</h2>
       <span class="sub" id="tl-sub">Loading activity...</span>
@@ -729,7 +985,7 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
     <div class="tl-tip" id="tl-tip" role="tooltip" hidden></div>
   </section>
 
-  <details class="panel leaders" id="leaders" open>
+  <details class="panel leaders" id="leaders" data-views="feed" open>
     <summary>
       <h2 id="lb-title"><svg class="ico chev" aria-hidden="true"><use href="#i-chevron"/></svg>24h Top Talkers &amp; Blocked Ports</h2>
       <span class="sub" id="lb-sub">Loading leaderboard...</span>
@@ -748,9 +1004,16 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
         <ol class="lb-list devs" id="lb-devs"></ol>
       </section>
     </div>
+    <div class="format-breakdown">
+      <h3>AI Severity Breakdown</h3>
+      <div class="stackbar" id="kpi-sev-bar" aria-hidden="true"></div>
+      <h3>Log Format Breakdown</h3>
+      <div class="stackbar" id="kpi-fmt-bar" aria-hidden="true"></div>
+      <ul class="legend" id="kpi-fmt-legend"></ul>
+    </div>
   </details>
 
-  <nav class="cat-tabs" aria-label="Alert domain">
+  <nav class="cat-tabs" data-views="feed" aria-label="Alert domain">
     <div class="seg" role="group" aria-label="Alert domain">
       <button type="button" data-act="cat-tab" data-cat="" aria-pressed="true" title="Every ingested alert, from every source">All<span class="n" id="cat-n-all"></span></button>
       <button type="button" data-act="cat-tab" data-cat="network" aria-pressed="false" title="Firewall / IDS and authentication / access events (the only events that can auto-block)"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Network &amp; Firewall<span class="n" id="cat-n-network"></span></button>
@@ -759,7 +1022,7 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
     <span class="sub" id="cat-sub"></span>
   </nav>
 
-  <details class="panel fwbox" id="fw-box" open>
+  <details class="panel fwbox" id="fw-box" data-views="firewall" open>
     <summary>
       <h2 id="fw-title"><svg class="ico chev" aria-hidden="true"><use href="#i-chevron"/></svg><svg class="ico" aria-hidden="true"><use href="#i-ban"/></svg><span><span data-fw-label>{{ boot.firewall_provider_label }}</span> Firewall Blocks</span></h2>
       <span class="sub" id="fw-sub">Loading firewall blocks...</span>
@@ -801,8 +1064,7 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
     </div>
   </details>
 
-  <div class="split">
-    <section class="panel" aria-labelledby="feed-title">
+    <section class="panel" id="feed-panel" data-views="feed" aria-labelledby="feed-title">
       <div class="panel-head feed-head">
         <div>
           <h2 id="feed-title">Live Findings &amp; Triage Feed</h2>
@@ -891,19 +1153,20 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
       <div class="empty" id="feed-empty" hidden></div>
       <div class="feed-foot" id="feed-foot"></div>
     </section>
+  </div>
+  </div>
 
     <aside class="panel chat" id="chat" aria-labelledby="chat-title">
       <div class="panel-head">
-        <div>
-          <h2 id="chat-title">Ollama SOC Chat</h2>
-          <p class="sub">Ask about your logs &middot; grounded in live findings</p>
-        </div>
-        <button class="btn btn-sm btn-ghost" id="btn-clear" type="button" data-act="clear-chat" title="Clear this conversation">
-          <svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg><span>Clear</span>
+        <h2 id="chat-title"><svg class="ico" aria-hidden="true"><use href="#i-bot"/></svg>Ollama AI SOC Copilot</h2>
+        <button class="btn btn-sm btn-ghost" id="btn-clear" type="button" data-act="clear-chat" title="Clear this conversation" aria-label="Clear this conversation">
+          <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>
         </button>
       </div>
       <div class="chat-ctx" id="chat-ctx"></div>
       <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions text"></div>
+      <details class="chat-prompts">
+      <summary>Suggested questions</summary>
       <div class="quick" id="chat-quick" aria-label="Quick prompts">
         <button type="button" id="quick-diagnose" data-act="quick-diagnose" hidden>Diagnose this subnet</button>
         <button type="button" data-act="quick" data-prompt="What are the biggest threats in my logs right now and how do I block them in OPNsense?">Biggest threats &amp; how to block them</button>
@@ -914,15 +1177,18 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
         <button type="button" data-act="quick" data-prompt="Which of the recent alerts are most likely false positives, and how can I safely tune or suppress them in OPNsense?">Likely false positives</button>
         <button type="button" data-act="quick" data-prompt="Based on what you see in my logs, give me a prioritized OPNsense hardening checklist.">Hardening checklist</button>
       </div>
+      </details>
       <form class="chat-form" id="chat-form" autocomplete="off">
-        <textarea id="chat-input" rows="1" maxlength="4000" aria-label="Message the SOC analyst"
-                  title="Enter to send, Shift+Enter for a new line" placeholder="Ask about threats, IPs, rules..."></textarea>
-        <button class="btn btn-primary" id="btn-send" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg><span>Send</span></button>
+        <div class="chat-input-wrap">
+          <textarea class="field" id="chat-input" rows="1" maxlength="4000" aria-label="Message the SOC analyst"
+                    title="Enter to send, Shift+Enter for a new line" placeholder="Type a message..."></textarea>
+          <button class="btn btn-primary" id="btn-send" type="submit" aria-label="Send message"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg><span class="sr-only">Send</span></button>
+        </div>
       </form>
     </aside>
   </div>
-  </div>
 </main>
+</div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
@@ -1414,7 +1680,7 @@ const S = {
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
-const isWide = () => window.matchMedia('(min-width: 1181px)').matches;
+const isWide = () => window.matchMedia('(min-width: 1001px)').matches;
 const filtersActive = () => Object.keys(FILTER_DEFAULTS).some((k) => S.filters[k] !== FILTER_DEFAULTS[k])
   || !!S.countryFilter || S.hideBlocked || S.timeHours !== 24 || !!S.timeSlice;
 const icon = (name, cls) => '<svg class="ico' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
@@ -1458,6 +1724,8 @@ async function api(path, { method = 'GET', body, signal } = {}) {
 }
 
 function topoLines(topology) {
+  const countries = topology.objects.countries;
+  if (!countries || !Array.isArray(countries.geometries)) throw new Error('Offline map data is missing its country geometries.');
   const transform = topology.transform || {scale:[1,1], translate:[0,0]};
   const arcs = topology.arcs.map((arc) => {
     let x = 0, y = 0;
@@ -1477,15 +1745,27 @@ function topoLines(topology) {
   };
   const project = ([lon, lat]) => [((lon + 180) / 360) * 1000, ((90 - lat) / 180) * 500];
   const ringPath = (ring) => {
-    const points = join(ring).map(project);
-    return points.length ? 'M' + points.map(p => p[0].toFixed(2) + ',' + p[1].toFixed(2)).join('L') + 'Z' : '';
+    const projected = join(ring).map(project);
+    if (!projected.length) return '';
+    let previous = projected[0][0];
+    const continuous = projected.map(([x,y]) => {
+      x += Math.round((previous - x) / 1000) * 1000;
+      previous = x;
+      return [x,y];
+    });
+    // Wrap seam-crossing islands onto both map edges, but retain rings enclosing a pole.
+    const points = Math.abs(continuous.at(-1)[0] - continuous[0][0]) > 500 ? projected : continuous;
+    const offsets = [0];
+    if (points.some(([x]) => x < 0)) offsets.push(1000);
+    if (points.some(([x]) => x > 1000)) offsets.push(-1000);
+    return offsets.map(offset => 'M' + points.map(([x,y]) => (x + offset).toFixed(2) + ',' + y.toFixed(2)).join('L') + 'Z').join('');
   };
-  return Object.values(topology.objects).flatMap(object => (object.geometries || []).map((geometry) => {
+  return countries.geometries.map((geometry) => {
     const polygons = geometry.type === 'Polygon' ? [geometry.arcs]
       : geometry.type === 'MultiPolygon' ? geometry.arcs : [];
     const d = polygons.flatMap(poly => poly.map(ringPath)).join('');
     return d ? {name: geometry.properties && geometry.properties.name || 'Unknown', d} : null;
-  }).filter(Boolean));
+  }).filter(Boolean);
 }
 
 async function loadMapTopology() {
@@ -1498,8 +1778,36 @@ async function loadMapTopology() {
 
 const mapCoord = (lon, lat) => [((Number(lon) + 180) / 360) * 1000, ((90 - Number(lat)) / 180) * 500];
 function mapColor(origin) {
-  if (origin.is_blocked) return '#718096';
-  return ['Critical','High'].includes(origin.max_severity) ? '#ff526e' : '#f59e0b';
+  if (origin.is_blocked) return '#64748b';
+  return ['Critical','High'].includes(origin.max_severity) ? '#ef4444' : '#38bdf8';
+}
+function zoomMap(factor) {
+  S.map.scale = Math.min(5, Math.max(1, S.map.scale * factor));
+  renderMap();
+}
+function mapGridSVG() {
+  const lines = [];
+  for (let lon = -120; lon <= 120; lon += 60) {
+    const x = (((lon + 180) / 360) * 1000).toFixed(1);
+    lines.push('M' + x + ',0V500');
+  }
+  for (let lat = -60; lat <= 60; lat += 30) {
+    const y = (((90 - lat) / 180) * 500).toFixed(1);
+    lines.push('M0,' + y + 'H1000');
+  }
+  return '<path class="map-grid" d="' + lines.join(' ') + '"/>';
+}
+function mapHubSVG(hx, hy, label) {
+  const x = hx.toFixed(1);
+  const y = hy.toFixed(1);
+  const cy = (hy - 12.5).toFixed(1);
+  const d = 'M' + x + ',' + y + ' C' + (hx - 7.5).toFixed(1) + ',' + (hy - 7.5).toFixed(1)
+    + ' ' + (hx - 9.5).toFixed(1) + ',' + (hy - 12).toFixed(1) + ' ' + (hx - 9.5).toFixed(1) + ',' + (hy - 15.5).toFixed(1)
+    + ' A9.5,9.5 0 1,1 ' + (hx + 9.5).toFixed(1) + ',' + (hy - 15.5).toFixed(1)
+    + ' C' + (hx + 9.5).toFixed(1) + ',' + (hy - 12).toFixed(1) + ' ' + (hx + 7.5).toFixed(1) + ',' + (hy - 7.5).toFixed(1) + ' ' + x + ',' + y + ' Z';
+  return '<circle class="map-hub-ring" cx="' + x + '" cy="' + y + '" r="13"/>'
+    + '<path class="map-hub-pin" d="' + d + '"><title>' + esc(label) + '</title></path>'
+    + '<circle class="map-hub-dot" cx="' + x + '" cy="' + (hy - 15.5).toFixed(1) + '" r="3.2"/>';
 }
 function renderMap() {
   const svg = $('#world-map');
@@ -1507,7 +1815,7 @@ function renderMap() {
   if (!data) return;
   const shapes = topoLines(S.map.topology);
   const countryPaths = shapes.map(shape => '<path class="map-country" d="' + shape.d + '" data-map-country="' + esc(shape.name)
-    + '" tabindex="0"><title>Filter by ' + esc(shape.name) + '</title></path>').join('');
+    + '" role="button" tabindex="0" aria-label="Filter by ' + esc(shape.name) + '"><title>Filter by ' + esc(shape.name) + '</title></path>').join('');
   const home = data.home_anchor || {lat:0, lon:0, label:'Local Network'};
   const [hx, hy] = mapCoord(home.lon, home.lat);
   const origins = (data.origins || []).filter(o => Number.isFinite(Number(o.src_lat)) && Number.isFinite(Number(o.src_lon)));
@@ -1515,21 +1823,25 @@ function renderMap() {
     const [x,y] = mapCoord(origin.src_lon, origin.src_lat);
     const cx = (x + hx) / 2;
     const cy = Math.min(y,hy) - Math.min(95, Math.abs(x-hx) * .16 + 24);
-    return '<path class="map-flow" d="M' + x.toFixed(1) + ',' + y.toFixed(1) + ' Q' + cx.toFixed(1) + ',' + cy.toFixed(1)
+    const crit = ['Critical','High'].includes(origin.max_severity) && !origin.is_blocked;
+    return '<path class="map-flow' + (crit ? ' map-flow-crit' : '') + '" d="M' + x.toFixed(1) + ',' + y.toFixed(1) + ' Q' + cx.toFixed(1) + ',' + cy.toFixed(1)
       + ' ' + hx.toFixed(1) + ',' + hy.toFixed(1) + '"><title>' + esc(origin.src_ip + ' to ' + home.label + ' (' + origin.event_count + ' events)') + '</title></path>';
   }).join('') : '';
   const nodes = origins.map(origin => {
     const [x,y] = mapCoord(origin.src_lon, origin.src_lat);
-    const radius = Math.min(10, 3 + Math.sqrt(Number(origin.occurrence_sum) || 1));
+    const radius = Math.min(8, 2.8 + Math.sqrt(Number(origin.occurrence_sum) || 1) * 0.75);
+    const crit = ['Critical','High'].includes(origin.max_severity) && !origin.is_blocked;
+    const color = mapColor(origin);
     const tip = [origin.src_ip, [origin.city,origin.country_name].filter(Boolean).join(', '), origin.asn_org,
       (origin.event_count || 0) + ' events', origin.max_severity || 'Untriaged', origin.is_blocked ? 'Blocked' : 'Active'].filter(Boolean).join(' • ');
-    return '<circle class="map-node" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + radius.toFixed(1) + '" fill="'
-      + mapColor(origin) + '" data-map-ip="' + esc(origin.src_ip) + '" tabindex="0"><title>' + esc(tip) + '</title></circle>';
+    return '<circle class="map-halo" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (radius * 2.1).toFixed(1) + '" fill="' + color + '" opacity="0.22"/>'
+      + '<circle class="map-node' + (crit ? ' crit' : '') + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + radius.toFixed(1) + '" fill="'
+      + color + '" data-map-ip="' + esc(origin.src_ip) + '" role="button" tabindex="0" aria-label="'
+      + esc(tip) + '"><title>' + esc(tip) + '</title></circle>';
   }).join('');
   svg.innerHTML = '<g id="map-layer" transform="translate(' + S.map.x + ' ' + S.map.y + ') translate(500 250) scale('
-    + S.map.scale + ') translate(-500 -250)">' + countryPaths + arcs
-    + '<circle class="map-hub" cx="' + hx.toFixed(1) + '" cy="' + hy.toFixed(1) + '" r="7"><title>' + esc(home.label) + '</title></circle>'
-    + '<text x="' + (hx + 10).toFixed(1) + '" y="' + (hy - 10).toFixed(1) + '" fill="#d9f0ff" font-size="12">' + esc(home.label) + '</text>'
+    + S.map.scale + ') translate(-500 -250)">' + mapGridSVG() + countryPaths + arcs
+    + mapHubSVG(hx, hy, home.label)
     + nodes + '</g>';
   const destinations = new Map();
   for (const flow of data.flows || []) {
@@ -1544,6 +1856,16 @@ function renderMap() {
   $('#map-origins').innerHTML = (data.origins || []).slice().sort((a,b)=>b.occurrence_sum-a.occurrence_sum).slice(0,12).map(o =>
     '<li><button class="btn btn-sm btn-ghost" type="button" data-map-ip="' + esc(o.src_ip) + '"><span>' + esc(o.src_ip + ' · ' + (o.city || o.country_name || 'GeoIP unavailable')) + '</span><b>' + fmtNum(o.occurrence_sum) + '</b></button></li>'
   ).join('') || '<li class="sub">No external source flows in this window.</li>';
+  const asns = new Map();
+  for (const origin of data.origins || []) {
+    if (origin.asn_org) asns.set(origin.asn_org, (asns.get(origin.asn_org) || 0) + (Number(origin.occurrence_sum) || 0));
+  }
+  const ranked = Array.from(asns, ([org, count]) => ({org, count})).sort((a,b) => b.count - a.count).slice(0,4);
+  const highest = Math.max(1, ...ranked.map(a => a.count));
+  $('#map-asns').innerHTML = ranked.map((a, idx) => '<li><span class="asn-rank">' + (idx + 1) + '</span><span class="asn-name" title="' + esc(a.org) + '">' + esc(a.org)
+    + '</span><b>' + fmtNum(a.count) + '</b><span class="asn-track"><i style="width:' + (a.count / highest * 100).toFixed(1)
+    + '%"></i></span></li>').join('') || '<li class="sub">No ASN data in this window.</li>';
+  $('#map-geoip-state').textContent = data.geoip_available ? 'GeoIP Resolution (MaxMind)' : 'GeoIP not available';
   const banner = $('#map-banner');
   banner.hidden = !!data.geoip_available;
   if (!data.geoip_available) {
@@ -1575,6 +1897,7 @@ async function refreshMap() {
     S.map.error = err.message;
     $('#map-banner').hidden = false;
     $('#map-banner').textContent = 'Threat map unavailable: ' + err.message;
+    $('#map-geoip-state').textContent = 'Map data unavailable';
   } finally { S.map.loading = false; S.map.at = Date.now(); }
 }
 
@@ -1598,9 +1921,10 @@ function toast(message, kind = 'info', ms = 4500) {
 }
 
 function relHTML(iso) {
-  const ms = Date.parse(iso);
+  const ms = typeof iso === 'number' ? iso : Date.parse(iso);
   if (!Number.isFinite(ms)) return '<time>' + esc(iso || '-') + '</time>';
-  return '<time datetime="' + esc(iso) + '" data-rel="' + ms + '" title="' + esc(new Date(ms).toLocaleString()) + '">' + relTime(ms) + '</time>';
+  const isoStr = typeof iso === 'number' ? new Date(ms).toISOString() : iso;
+  return '<time datetime="' + esc(isoStr) + '" data-rel="' + ms + '" title="' + esc(new Date(ms).toLocaleString()) + '">' + relTime(ms) + '</time>';
 }
 
 function refreshRel() {
@@ -1630,10 +1954,10 @@ function renderStatus() {
   const url = o.url || BOOT.ollama_url;
   const model = o.model || BOOT.model;
   if (o.connected) {
-    const ms = Number.isFinite(o.latency_ms) ? ' \u00b7 ' + Math.round(o.latency_ms) + ' ms' : '';
-    setStatus('#st-ollama', 'ok', 'Connected' + ms, 'Ollama is reachable at ' + url);
+    const ms = Number.isFinite(o.latency_ms) ? ' (' + Math.round(o.latency_ms) + ' ms)' : '';
+    setStatus('#st-ollama', 'ok', 'ACTIVE', 'Ollama is reachable at ' + url + ms);
   } else {
-    setStatus('#st-ollama', 'err', 'Offline', (o.error ? o.error + '. ' : '') + 'Cannot reach Ollama at ' + url);
+    setStatus('#st-ollama', 'err', 'OFFLINE', (o.error ? o.error + '. ' : '') + 'Cannot reach Ollama at ' + url);
   }
   if (!o.connected) setStatus('#st-model', 'unknown', model, 'Configured model: ' + model + ' (Ollama is unreachable)');
   else if (o.model_available === false) setStatus('#st-model', 'warn', model + ' \u00b7 not pulled', 'Model "' + model + '" is not on the Ollama server. Run: ollama pull ' + model);
@@ -1651,12 +1975,12 @@ function renderStatus() {
       writeErrors ? fmtNum(writeErrors) + ' write attempts failed since start' : '',
     ].filter(Boolean).join(' \u00b7 ');
     setStatus('#st-syslog', warning ? 'warn' : 'ok',
-      'UDP ' + port + ' \u00b7 listening' + (dropped ? ' \u00b7 dropped ' + fmtNum(dropped) : ''),
+      port + '/UDP' + (dropped ? ' \u00b7 DROPPED ' + fmtNum(dropped) : ''),
       'Listening on udp://' + (sl.bind || '0.0.0.0') + ':' + port + ' \u00b7 '
       + fmtNum(sl.datagrams_received) + ' datagrams received since start'
       + (issues ? ' \u00b7 Ingestion issues: ' + issues : ''));
   } else {
-    setStatus('#st-syslog', 'err', 'UDP ' + port + ' \u00b7 not listening', sl.error || 'The UDP syslog listener is not running.');
+    setStatus('#st-syslog', 'err', port + '/UDP \u00b7 DOWN', sl.error || 'The UDP syslog listener is not running.');
   }
 
   const tq = st.triage || {};
@@ -1688,15 +2012,53 @@ function stackHTML(parts, total) {
     '<i style="width:' + ((p.n / total) * 100).toFixed(2) + '%;background:' + p.color + '" title="' + esc(p.label) + ': ' + fmtNum(p.n) + '"></i>').join('');
 }
 
+function sparklineHTML(values) {
+  if (values.length < 2) return '';
+  const max = Math.max(1, ...values);
+  const coords = values.map((value, i) => [
+    (i * 160 / (values.length - 1)).toFixed(1),
+    (26 - value / max * 23).toFixed(1),
+  ]);
+  const points = coords.map((p) => p.join(',')).join(' ');
+  const last = coords[coords.length - 1];
+  return '<polygon class="spark-area" points="0,28 ' + points + ' 160,28"/>'
+    + '<polyline class="spark-line" points="' + points + '"/>'
+    + '<circle class="spark-dot" cx="' + last[0] + '" cy="' + last[1] + '" r="2.3"/>';
+}
+
+function renderSparklines() {
+  for (const svg of $$('[data-trend]')) {
+    const key = svg.dataset.trend;
+    if (S.timelineError) { svg.innerHTML = ''; continue; }
+    let values;
+    if (key === 'blocks') {
+      if (!BOOT.firewall_configured || !S.blocks.loaded || S.blocks.error || !S.timeline.length) {
+        svg.innerHTML = '';
+        continue;
+      }
+      const events = (S.blocks.list || []).concat(S.blocks.history || [])
+        .map((b) => Date.parse(b.blocked_at)).filter(Number.isFinite);
+      values = S.timeline.map((bucket) => {
+        const start = Date.parse(bucket.start);
+        const end = Date.parse(bucket.end);
+        if (!Number.isFinite(start) || !Number.isFinite(end)) return 0;
+        return events.reduce((n, ts) => n + (ts >= start && ts < end ? 1 : 0), 0);
+      });
+    } else {
+      values = S.timeline.map((bucket) => Number(bucket[key]) || 0);
+    }
+    svg.innerHTML = sparklineHTML(values);
+  }
+}
+
 function renderKpis() {
   const st = S.stats;
   if (!st) return;
   $('#kpi-total').textContent = fmtNum(st.total_logs);
   const dg = st.syslog && Number(st.syslog.datagrams_received);
   const merged = st.pipeline && Number(st.pipeline.bursts_merged);
-  $('#kpi-total-sub').innerHTML = (st.last_log_at ? 'Last event ' + relHTML(st.last_log_at) : 'No logs received yet')
-    + (dg ? ' &middot; ' + fmtNum(dg) + ' datagrams since start' : '')
-    + (merged ? ' &middot; ' + fmtNum(merged) + ' repeats merged' : '');
+  $('#kpi-total-sub').innerHTML = st.last_log_at ? 'Last ' + relHTML(st.last_log_at) : 'No logs yet';
+  $('#kpi-total-sub').title = fmtNum(dg || 0) + ' datagrams received since start; ' + fmtNum(merged || 0) + ' repeats merged';
 
   const sc = st.severity_counts || {};
   const critHigh = Number(st.critical_high) || 0;
@@ -1704,21 +2066,27 @@ function renderKpis() {
   const resolvedCH = Number(st.critical_high_resolved) || 0;
   $('#kpi-ch').textContent = fmtNum(critHigh);
   $('#kpi-ch-card').classList.toggle('alert', critHigh > 0);
-  $('#kpi-ch-sub').innerHTML = fmtNum(openCH.Critical || 0) + ' critical \u00b7 ' + fmtNum(openCH.High || 0) + ' high'
-    + (resolvedCH ? ' \u00b7 <span class="kpi-res">' + fmtNum(resolvedCH) + ' resolved</span>' : '');
+  $('#kpi-ch-sub').innerHTML = fmtNum(openCH.Critical || 0) + ' crit \u00b7 ' + fmtNum(openCH.High || 0) + ' high'
+    + (resolvedCH ? ' \u00b7 <span class="kpi-res">' + fmtNum(resolvedCH) + ' res</span>' : '');
 
   const triaged = Number(st.triaged) || 0;
   const pending = Number(st.pending_triage) || 0;
   const skipped = Number(st.skipped_noise) || 0;
   const muted = Number(st.muted) || 0;
-  $('#kpi-triaged').textContent = fmtNum(triaged);
+  const triageTotal = triaged + pending;
+  $('#kpi-triaged').textContent = triageTotal > 0 ? Math.round((triaged / triageTotal) * 100) + '%' : '-';
   const sevTotal = SEV_ORDER.reduce((sum, k) => sum + (Number(sc[k]) || 0), 0);
   $('#kpi-sev-bar').innerHTML = stackHTML(SEV_ORDER.map((k) => ({ n: Number(sc[k]) || 0, label: k, color: SEV_COLOR[k] || '#64748b' })), sevTotal);
-  $('#kpi-triaged-sub').textContent = [
+  const triageSummary = [
+    fmtNum(triaged) + ' triaged',
     pending ? fmtNum(pending) + ' waiting for AI triage' : triaged ? 'AI queue is empty' : 'No findings yet',
     muted ? fmtNum(muted) + ' muted' : '',
     skipped ? fmtNum(skipped) + ' untriaged, not queued' : '',
   ].filter(Boolean).join(' \u00b7 ');
+  $('#kpi-triaged-sub').textContent = triageTotal > 0
+    ? fmtNum(triaged) + ' triaged' + (pending ? ' \u00b7 ' + fmtNum(pending) + ' pending' : '')
+    : 'No findings yet';
+  $('#kpi-triaged-sub').title = triageSummary;
 
   const fc = st.format_counts || {};
   const keys = Object.keys(FORMAT_META).concat(Object.keys(fc).filter((k) => !FORMAT_META[k]));
@@ -1758,13 +2126,18 @@ function renderLive() {
   const el = $('#live');
   let state = 'live';
   let text;
-  if (!refreshDelay()) { state = 'paused'; text = 'auto-refresh off'; }
-  else if (S.online === null) { state = 'connecting'; text = 'connecting...'; }
-  else if (document.hidden) { state = 'paused'; text = 'paused (tab hidden)'; }
-  else if (S.online === false) { state = 'down'; text = 'backend unreachable \u00b7 retrying'; }
-  else text = 'live \u00b7 updated ' + Math.max(0, Math.round((Date.now() - S.lastOk) / 1000)) + 's ago';
+  let title;
+  if (!refreshDelay()) { state = 'paused'; text = 'PAUSED'; title = 'Auto-refresh is off'; }
+  else if (S.online === null) { state = 'connecting'; text = 'CONNECTING...'; title = 'Connecting to SOC backend...'; }
+  else if (document.hidden) { state = 'paused'; text = 'PAUSED'; title = 'Paused while tab is hidden'; }
+  else if (S.online === false) { state = 'down'; text = 'DEGRADED'; title = 'Backend unreachable · retrying'; }
+  else {
+    text = 'LIVE';
+    title = 'Live · updated ' + Math.max(0, Math.round((Date.now() - S.lastOk) / 1000)) + 's ago';
+  }
   el.dataset.state = state;
-  $('span', el).textContent = text;
+  $('.v', el).textContent = text;
+  el.title = title;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -2325,6 +2698,7 @@ function patchCard(el, log) {
 }
 
 function renderFeed() {
+  renderTelemetry();
   if (S.grouped) { renderGrouped(); return; }
   $('#feed-list').hidden = false;
   $('#group-list').hidden = true;
@@ -2361,6 +2735,63 @@ function renderFeed() {
   for (const log of S.logs) S.seen.add(log.id);
   renderFeedChrome();
   renderInternalStrip();
+}
+
+function fmtTelemetryTime(iso) {
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return '-';
+  const p = (n) => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())
+    + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+
+function telemetryBadge(log, state) {
+  const raw = String(log.summary_raw || log.raw_message || '').toUpperCase();
+  if (log.log_format === 'filterlog') {
+    if (/\bTCP\b/.test(raw) && /\b(BLOCK|DROP)\b/.test(raw)) return 'TCP DROP';
+    if (/\bUDP\b/.test(raw) && /\b(BLOCK|DROP)\b/.test(raw)) return 'UDP DROP';
+    if (/\b(BLOCK|DROP)\b/.test(raw)) return 'FW DROP';
+  }
+  if (log.log_format === 'suricata' || /\bCVE-\d{4}-\d+\b/.test(raw)) {
+    if (/\bCVE-\d{4}-\d+\b/.test(raw)) return 'CVE DETECTED';
+    if (/\bSCAN\b|\bSWEEP\b|\bPROBE\b/.test(raw)) return 'SCAN DETECTED';
+    return 'IDS ALERT';
+  }
+  return String(state.label || 'LOG').toUpperCase();
+}
+
+function renderTelemetry() {
+  const list = $('#telemetry-list');
+  const scopeNotes = [];
+  if (S.grouped) scopeNotes.push('Signature groups');
+  else if (S.filters.scope === 'all') scopeNotes.push('All logs');
+  if (filtersActive() || S.category) scopeNotes.push('filtered');
+  $('#telemetry-scope').textContent = scopeNotes.length ? ' · ' + scopeNotes.join(' · ') : '';
+  let html;
+  if (S.logsFailed) html = '<p class="telemetry-message err" role="status">Telemetry unavailable: ' + esc(S.logsError) + '</p>';
+  else if (S.loading) html = '<p class="telemetry-message">Loading recent activity...</p>';
+  else if (S.grouped) html = '<p class="telemetry-message">Signature grouping is enabled. Open the live feed to explore matching groups.</p>';
+  else html = S.logs.slice(0,4).map(log => {
+    const state = cardState(log);
+    const timestamp = log.last_seen || log.received_at;
+    const time = fmtTelemetryTime(timestamp);
+    const badgeText = telemetryBadge(log, state);
+    const msg = log.ai_summary || log.summary_raw || log.raw_message || '';
+    const summaryPlain = [log.src_ip, msg].filter(Boolean).join('  ');
+    const summaryHtml = (log.src_ip ? '<span class="tsrc">' + esc(log.src_ip) + '</span>' + (msg ? '  ' : '') : '') + esc(msg);
+    return '<button type="button" class="telemetry-row ' + state.cls + '" data-act="jump-log" data-id="' + Number(log.id) + '">'
+      + '<time datetime="' + esc(timestamp || '') + '" title="' + esc(timestamp || 'Unknown time') + '">' + esc(time) + '</time>'
+      + '<span class="badge" title="' + esc(state.label) + '">' + esc(badgeText) + '</span>'
+      + '<span class="telemetry-summary" title="' + esc(summaryPlain) + '">' + summaryHtml + '</span></button>';
+  }).join('') || '<p class="telemetry-message">No events match this view. Open the live feed to browse all logs or adjust filters.</p>';
+  if (list.dataset.html === html) return;
+  const focused = list.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+  list.innerHTML = html;
+  list.dataset.html = html;
+  if (focused) {
+    const row = $$('[data-id]', list).find(el => el.dataset.id === focused);
+    (row || $('#telemetry-show-all')).focus({preventScroll:true});
+  }
 }
 
 async function jumpToLog(id) {
@@ -2554,7 +2985,9 @@ async function refreshLogs() {
       if (seq !== S.logSeq || ver !== S.filterVer) return;
       S.groups = data.groups || [];
       S.loading = false;
-      renderGrouped();
+      S.logsFailed = false;
+      S.logsError = '';
+      renderFeed();
       return;
     }
     data = await api(logQuery());
@@ -2853,6 +3286,7 @@ function setTimeWindow(hours) {
 
 function setCountryFilter(country) {
   S.countryFilter = String(country || '').trim();
+  if (S.countryFilter) setView('feed', false);
   resetFeed();
   renderMap();
 }
@@ -2870,8 +3304,6 @@ function renderCatTabs() {
     badge.title = n > 0 ? fmtNum(n) + ' active Critical / High finding' + (n === 1 ? '' : 's') + ' in ' + tab.label : '';
   }
   $('#cat-sub').textContent = (CATEGORY_TABS[S.category] || CATEGORY_TABS['']).sub;
-  // Firewall blocks only concern network / auth events, so the box is hidden while the Servers & Apps tab is selected.
-  $('#fw-box').hidden = S.category === 'servers';
 }
 
 function setStatusFilter(status) {
@@ -2884,6 +3316,7 @@ function setStatusFilter(status) {
 function pivotIp(ip) {
   const value = String(ip || '').trim();
   if (!value) return;
+  setView('feed', false);
   const before = JSON.stringify(S.filters) + '\u0001' + S.category;
   Object.assign(S.filters, FILTER_DEFAULTS, { q: value, status: 'all', scope: 'all' });
   applyCategory('');
@@ -3469,6 +3902,10 @@ function fwRenderList(list, items, html, keyOf) {
 function renderFwBox() {
   const B = S.blocks;
   const on = BOOT.firewall_configured === true;
+  $('#kpi-blocked').textContent = on && B.loaded && !B.error ? fmtNum(B.list.length) + ' IPs' : '-';
+  $('#kpi-blocked-sub').textContent = !on ? 'Not configured' : B.error ? 'Firewall data unavailable'
+    : B.loaded ? 'Active firewall blocks' : 'Loading blocks...';
+  $('#kpi-blocked-sub').title = B.error || BOOT.firewall_problem || 'Addresses currently blocked on ' + firewallLabel();
   const sub = $('#fw-sub');
   $('#fw-setup').hidden = on;
   $('#fw-main').hidden = !on;
@@ -3507,6 +3944,7 @@ function renderFwBox() {
     (b) => [b.ip, b.reason, b.severity, b.auto_blocked, b.blocked_at, b.expires_at, S.blocking.has(b.ip)]);
   fwRenderList($('#fw-history-list'), B.history, fwHistoryHTML,
     (h) => [h.id, h.ip, h.status, h.reason, h.severity, h.auto_blocked, h.blocked_at, h.ended_at]);
+  renderSparklines();
 }
 
 function setFwTab(tab) {
@@ -3525,7 +3963,7 @@ function onFwToggle() {
 // OPNsense API connection pill (header): green online, amber auth error / unconfigured, red offline
 // ---------------------------------------------------------------------------------------
 const OPNSENSE_PILL = {
-  online: ['ok', 'Online'], auth_error: ['warn', 'Auth Error'], unconfigured: ['warn', 'Unconfigured'], offline: ['err', 'Offline'],
+  online: ['ok', 'CONNECTED'], auth_error: ['warn', 'AUTH ERROR'], unconfigured: ['warn', 'UNCONFIGURED'], offline: ['err', 'OFFLINE'],
 };
 let opnsensePinging = false;
 
@@ -3643,12 +4081,16 @@ function chatMsgHTML(m) {
     const ctx = [];
     if (m.logId) ctx.push('about log #' + m.logId);
     if (m.scope) ctx.push('scoped to ' + esc(scopeLabel(m.scope)));
-    return '<div class="msg user" data-mid="' + m.id + '">' + esc(m.content)
-      + (ctx.length ? '<div class="msg-ctx">' + icon('chat') + ' ' + ctx.join(' \u00b7 ') + '</div>' : '') + '</div>';
+    return '<div class="msg-row user" data-mid="' + m.id + '">'
+      + '<div class="msg user">' + esc(m.content)
+      + (ctx.length ? '<div class="msg-ctx">' + icon('chat') + ' ' + ctx.join(' \u00b7 ') + '</div>' : '')
+      + '</div>'
+      + '<div class="msg-time">' + relHTML(m.ts) + '</div>'
+      + '</div>';
   }
   const foot = [];
   if (m.model) foot.push('<span>' + esc(m.model) + '</span>');
-  foot.push('<span>' + esc(new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) + '</span>');
+  foot.push(relHTML(m.ts));
   if (m.stopped) foot.push('<span>stopped</span>');
   if (m.content) foot.push('<button type="button" class="btn btn-sm btn-ghost" data-act="copy" data-mid="' + m.id + '">Copy</button>');
   if (m.error || m.stopped) foot.push('<button type="button" class="btn btn-sm" data-act="retry" data-mid="' + m.id + '">' + icon('refresh') + 'Retry</button>');
@@ -3656,15 +4098,21 @@ function chatMsgHTML(m) {
     ? '<div class="toolbar"><button class="btn btn-sm" type="button" data-act="chat-action" data-action="resolve">Resolve Matching</button>'
       + '<button class="btn btn-sm" type="button" data-act="chat-action" data-action="mute">Mute Pattern</button>'
       + '<button class="btn btn-sm" type="button" data-act="chat-action" data-action="reanalyze">Re-analyze</button></div>' : '';
-  return '<div class="msg ai' + (m.error ? ' err' : '') + '" data-mid="' + m.id + '"><div class="md">' + botBodyHTML(m) + '</div>'
+  const heading = !m.pending && m.content ? '<div class="msg-title">Local AI Triage:</div>' : '';
+  return '<div class="msg-row ai">'
+    + '<div class="msg-ai-wrap">'
+    + '<span class="msg-avatar" aria-hidden="true">' + icon('bot') + '</span>'
+    + '<div class="msg ai' + (m.error ? ' err' : '') + '" data-mid="' + m.id + '">' + heading + '<div class="md">' + botBodyHTML(m) + '</div>'
     + (m.error ? '<div class="msg-err">' + esc(m.error) + '</div>' : '')
-    + actionChips + (m.pending ? '' : '<div class="msg-foot">' + foot.join('') + '</div>') + '</div>';
+    + actionChips + '</div></div>'
+    + (m.pending ? '' : '<div class="msg-foot">' + foot.join('') + '</div>')
+    + '</div>';
 }
 
 function chatEmptyHTML() {
-  return '<div class="chat-empty">' + icon('bot') + '<h3>Ask the SOC analyst</h3>'
-    + '<p>Answers come from <b>' + esc(activeModel()) + '</b>, grounded in your live statistics and the latest Critical / High findings from the firewall and switches. '
-    + 'Pick a quick prompt below or ask anything about your syslog stream.</p></div>';
+  return '<div class="chat-empty">' + icon('bot') + '<h3>Your local SOC copilot</h3>'
+    + '<p>Investigate a threat, make sense of an alert, or plan your next response.<br>Ask a question to get started.</p>'
+    + '<p class="model-note">Powered by ' + esc(activeModel()) + '<br>Grounded in your live logs. Verify AI recommendations.</p></div>';
 }
 
 function chatScope(deviceType) {
@@ -3700,7 +4148,8 @@ function diagnoseTarget(scope) {
 
 function renderChatCtx() {
   const box = $('#chat-ctx');
-  const scope = chatScope();
+  const active = filtersActive() || !!S.category;
+  const scope = active ? chatScope() : null;
   const parts = [];
   if (S.focusId) {
     parts.push('<span class="chip focus" title="Answers are grounded in this log entry plus live statistics">' + icon('chat')
@@ -3711,7 +4160,7 @@ function renderChatCtx() {
     parts.push('<span class="chip focus" title="The log context sent to Ollama is limited to events matching the active feed filters">'
       + icon('net') + '<span>Scoped to filters: ' + esc(scopeLabel(scope)) + '</span></span>');
   }
-  const html = parts.length ? parts.join('') : '<span class="sub">Grounded in live statistics and the latest Critical / High findings.</span>';
+  const html = parts.join('');
   if (box.dataset.k !== html) {
     box.innerHTML = html;
     box.dataset.k = html;
@@ -3728,7 +4177,7 @@ function renderChatControls() {
   const key = sending ? 'stop' : 'send';
   if (btn.dataset.k !== key) {
     btn.dataset.k = key;
-    btn.innerHTML = icon(sending ? 'stop' : 'send') + '<span>' + (sending ? 'Stop' : 'Send') + '</span>';
+    btn.innerHTML = icon(sending ? 'stop' : 'send') + '<span class="sr-only">' + (sending ? 'Stop' : 'Send') + '</span>';
     btn.setAttribute('aria-label', sending ? 'Stop generating the answer' : 'Send message');
   }
   for (const b of $$('#chat-quick button')) b.disabled = sending;
@@ -4012,28 +4461,44 @@ function dismissStale() {
 }
 
 // ---------------------------------------------------------------------------------------
-// views (Live Feed | Assets) and the asset inventory; the active view lives in the URL hash
+// Workspace navigation and the asset inventory; the active view lives in the URL hash.
 // ---------------------------------------------------------------------------------------
 const ASSETS_EVERY_MS = 30000;
 const A = { list: [], total: 0, truncated: false, loaded: false, loading: false, error: '', busy: new Set(), timer: 0 };
 
-const currentView = () => (location.hash === '#assets' ? 'assets' : location.hash === '#map' ? 'map' : 'feed');
+const VIEW_TITLES = {
+  dashboard: 'Dashboard', feed: 'Live Log Stream', map: 'World Threat Map',
+  copilot: 'AI Triage Copilot', firewall: 'Firewall Rules & Blocks', assets: 'Asset Inventory',
+};
+const currentView = () => Object.hasOwn(VIEW_TITLES, location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard';
 
 function setView(view, scroll = true) {
-  const v = ['assets','map'].includes(view) ? view : 'feed';
-  $('#view-feed').hidden = v === 'assets';
-  $('#view-assets').hidden = v !== 'assets';
-  for (const b of $$('[data-act="view"]')) b.setAttribute('aria-pressed', String(b.dataset.view === v));
-  if (currentView() !== v) history.replaceState(null, '', v === 'assets' ? '#assets' : v === 'map' ? '#map' : location.pathname + location.search);
+  const v = Object.hasOwn(VIEW_TITLES, view) ? view : 'dashboard';
+  $('#workspace').dataset.view = v;
+  $('#workspace-title').textContent = VIEW_TITLES[v];
+  for (const panel of $$('[data-views]')) panel.hidden = !panel.dataset.views.split(' ').includes(v);
+  for (const b of $$('.side-nav [data-act="view"]')) {
+    if (b.dataset.view === v) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  }
+  const hash = v === 'dashboard' ? '' : '#' + v;
+  if (location.hash !== hash) history.replaceState(null, '', location.pathname + location.search + hash);
   clearInterval(A.timer);
   if (v === 'assets') {
     loadAssets();
     A.timer = setInterval(() => { if (!document.hidden) loadAssets(); }, ASSETS_EVERY_MS);
-  } else if (v === 'map') {
+  } else if (v === 'map' || v === 'dashboard') {
     if (!S.map.data || Date.now() - S.map.at > 30000) refreshMap();
-    if (scroll) $('#threat-map').scrollIntoView({behavior:motion(),block:'start'});
-  } else if (scroll) {
-    $('#feed-title').scrollIntoView({behavior:motion(),block:'start'});
+    if (v === 'dashboard') renderTelemetry();
+  } else if (v === 'firewall') {
+    $('#fw-box').open = true;
+    renderFwBox();
+    if (BOOT.firewall_configured && Date.now() - S.blocks.at > 5000) refreshBlocks();
+  }
+  if (scroll) $('.workspace-bar').scrollIntoView({behavior:motion(),block:'start'});
+  if (v === 'copilot' && scroll) {
+    $('#chat-input').focus({preventScroll:true});
+    if (!isWide()) $('#chat').scrollIntoView({behavior:motion(),block:'start'});
   }
 }
 
@@ -4135,6 +4600,7 @@ const bucketRangeLabel = (start, end) => end - start <= 3600000
   : new Date(start).toLocaleDateString() + ' – ' + new Date(end - 1).toLocaleDateString();
 
 function renderTimeline() {
+  renderSparklines();
   const buckets = S.timeline || [];
   const chart = $('#tl-chart');
   const sub = $('#tl-sub');
@@ -4669,6 +5135,7 @@ function onClick(ev) {
   if (!el || el.disabled) return;
   const card = el.closest('.card');
   switch (el.dataset.act) {
+    case 'skip-workspace': ev.preventDefault(); $('#workspace').focus(); break;
     case 'toggle': {
       const sel = window.getSelection();
       const dragged = !!sel && !sel.isCollapsed && sel.toString().trim() !== '';
@@ -4720,6 +5187,12 @@ function onClick(ev) {
     case 'time-window': setTimeWindow(el.dataset.hours); break;
     case 'clear-time-slice': setTimeWindow(24); break;
     case 'map-refresh': refreshMap(); break;
+    case 'map-options':
+      $('#map-options').hidden = !$('#map-options').hidden;
+      el.setAttribute('aria-expanded', String(!$('#map-options').hidden));
+      break;
+    case 'map-zoom': zoomMap(Number(el.dataset.factor)); break;
+    case 'map-reset': S.map.scale = 1; S.map.x = 0; S.map.y = 0; renderMap(); break;
     case 'map-clear-filter': setCountryFilter(''); break;
     case 'map-collapse':
       S.map.collapsed = !S.map.collapsed;
@@ -4835,7 +5308,7 @@ function bind() {
     const end = Date.parse(bucket.end || new Date(start + 3600000).toISOString());
     S.timeSlice = {start:new Date(start).toISOString(),end:new Date(end).toISOString()};
     S.timeHours = 0;
-    $$('#view-feed .time-presets [data-act="time-window"]').forEach(b=>b.setAttribute('aria-pressed','false'));
+    $$('.time-presets [data-act="time-window"]').forEach(b=>b.setAttribute('aria-pressed','false'));
     const chip = $('#time-slice-chip');
     chip.hidden = false;
     chip.innerHTML = 'Filtered by: ' + esc(bucketRangeLabel(start, end))
@@ -4845,9 +5318,14 @@ function bind() {
   const world = $('#world-map');
   world.addEventListener('wheel', (ev) => {
     ev.preventDefault();
-    S.map.scale = Math.min(5, Math.max(1, S.map.scale * (ev.deltaY < 0 ? 1.15 : .87)));
-    renderMap();
+    zoomMap(ev.deltaY < 0 ? 1.15 : .87);
   }, {passive:false});
+  world.addEventListener('keydown', (ev) => {
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('[data-map-country],[data-map-ip]')) {
+      ev.preventDefault();
+      onClick(ev);
+    }
+  });
   let drag = null;
   world.addEventListener('pointerdown', (ev) => {
     if (ev.target.closest('[data-map-country],[data-map-ip]')) return;

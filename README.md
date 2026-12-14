@@ -157,6 +157,12 @@ python -c "import xml.etree.ElementTree as ET; ET.parse('ca_profile.xml'); ET.pa
 python -m unittest discover -s tests -q
 ```
 
+The dashboard's dependency-free JavaScript regression tests use Node.js 18 or newer:
+
+```powershell
+node --test .\tests\dashboard.test.cjs
+```
+
 ## Third-party map data
 
 The bundled `countries-110m.json` comes from [world-atlas](https://github.com/topojson/world-atlas), derived from Natural Earth public-domain data. Its permissive copyright notice is included in [static/LICENSE-world-atlas.txt](./static/LICENSE-world-atlas.txt). MaxMind databases are not distributed with this project; their own license terms apply.
