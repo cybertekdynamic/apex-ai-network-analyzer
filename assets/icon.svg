@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Apex AI Network Analyzer</title>
+  <defs>
+    <linearGradient id="apex-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17283d"/>
+      <stop offset="1" stop-color="#0a0e14"/>
+    </linearGradient>
+    <linearGradient id="apex-mark" gradientUnits="userSpaceOnUse" x1="128" y1="96" x2="384" y2="416">
+      <stop offset="0" stop-color="#4cb4ff"/>
+      <stop offset="1" stop-color="#7c5cff"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#apex-bg)" stroke="#2b3d54" stroke-width="8"/>
+  <g fill="none" stroke="url(#apex-mark)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M128 384 256 128 384 384"/>
+    <path d="M172 296H340"/>
+  </g>
+  <g fill="#0e1622" stroke="url(#apex-mark)" stroke-width="22">
+    <circle cx="256" cy="128" r="34"/>
+    <circle cx="128" cy="384" r="30"/>
+    <circle cx="384" cy="384" r="30"/>
+  </g>
+  <circle cx="256" cy="296" r="22" fill="#4cb4ff"/>
+</svg>

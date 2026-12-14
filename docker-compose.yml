@@ -1,0 +1,27 @@
+services:
+  apex-ai-network-analyzer:
+    image: ghcr.io/cybertekdynamic/apex-ai-network-analyzer:latest
+    platform: linux/amd64
+    container_name: Apex-AI-Network-Analyzer
+    restart: unless-stopped
+    labels:
+      net.unraid.docker.icon: "https://raw.githubusercontent.com/cybertekdynamic/apex-ai-network-analyzer/main/unraid/icon.png"
+      net.unraid.docker.webui: "http://[IP]:[PORT:18420]/"
+    ports:
+      - "18420:18420/tcp"
+      - "15514:15514/udp"
+    volumes:
+      # On Linux/Unraid: mkdir -p ./data && chown 99:100 ./data
+      - ./data:/app/data
+    environment:
+      APP_PORT: "18420"
+      SYSLOG_PORT: "15514"
+      DATA_DIR: "/app/data"
+      OLLAMA_URL: "${OLLAMA_URL:-http://host.docker.internal:11434}"
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q4_K_M-GGUF:Q4_K_M}"
+      OLLAMA_NUM_CTX: "${OLLAMA_NUM_CTX:-8192}"
+      TZ: "${TZ:-America/Chicago}"
+      # Configure optional credentials in Settings & Rules after startup.
+      # They are stored in the data volume, not in this file or the image.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
