@@ -21,7 +21,7 @@ services:
       OLLAMA_MODEL: "${OLLAMA_MODEL:-hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q4_K_M-GGUF:Q4_K_M}"
       OLLAMA_NUM_CTX: "${OLLAMA_NUM_CTX:-8192}"
       TZ: "${TZ:-America/Chicago}"
-      # Configure optional credentials in Settings & Rules after startup.
-      # They are stored in the data volume, not in this file or the image.
+      # Configure firewall and auto-block settings via FIREWALL_* and AUTO_BLOCK_* environment variables.
+      # Notifications and GeoIP settings can be configured in Settings & Rules after startup.
     extra_hosts:
       - "host.docker.internal:host-gateway"

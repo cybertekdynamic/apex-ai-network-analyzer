@@ -333,6 +333,14 @@ class UnblockTest(FirewallCase):
             ("/api/firewall/alias_util/delete/apex_auto_block", {"address": "8.8.8.8"}),
             ("/api/firewall/filter/apply", None),
         ])
+        self.assertTrue(all(r.headers.get("authorization", "").startswith("Basic ") for r in self.api.requests))
+        self.assertEqual(self.db.list_blocks(), [])
+
+    async def test_unblock_succeeds_when_opnsense_reports_not_found(self):
+        self.put_block("8.8.8.8")
+        self.use_opnsense(FakeOpnsense(delete=httpx.Response(200, json={"status": "not_found"})))
+        result = await main.unblock_ip_on_opnsense("8.8.8.8")
+        self.assertEqual(result, {"status": "unblocked", "ip": "8.8.8.8"})
         self.assertEqual(self.db.list_blocks(), [])
 
     async def test_a_failed_unblock_keeps_the_record_so_it_is_retried(self):
@@ -1147,7 +1155,7 @@ class EnvironmentConfigTest(unittest.TestCase):
             "url": "", "key": "", "secret": "", "alias": "apex_auto_block", "verify": False, "enabled": False,
             "severity": "Critical", "ttl": 24, "whitelist": [], "configured": False,
             "problem": "OPNsense blocking is not configured: set OPNSENSE_URL, OPNSENSE_API_KEY, OPNSENSE_API_SECRET "
-                       "in Settings & Rules > OPNsense & Notifications.",
+                       "in the container environment and restart.",
         })
 
     def test_every_setting_is_read_and_normalised(self):
@@ -1194,9 +1202,13 @@ class PackagingTest(unittest.TestCase):
     NAMES = (
         "AUTO_BLOCK_ENABLED", "AUTO_BLOCK_MIN_SEVERITY", "AUTO_BLOCK_TTL_HOURS", "AUTO_BLOCK_WHITELIST",
         "FIREWALL_PROVIDER", "FIREWALL_URL", "FIREWALL_API_KEY", "FIREWALL_API_SECRET", "FIREWALL_BLOCK_TARGET",
-        "FIREWALL_VERIFY_SSL", "UNIFI_SITE", "WEBHOOK_UNBLOCK_URL", "SYSLOG_SOURCE_MAP",
-        "APP_PORT", "DATA_DIR", "MAXMIND_ACCOUNT_ID", "MAXMIND_LICENSE_KEY", "OLLAMA_URL", "OLLAMA_MODEL",
-        "OLLAMA_NUM_CTX",
+        "FIREWALL_VERIFY_SSL", "UNIFI_SITE", "SYSLOG_SOURCE_MAP",
+        "APP_PORT", "DATA_DIR", "OLLAMA_URL", "OLLAMA_MODEL", "OLLAMA_NUM_CTX",
+    )
+    REMOVED_TEMPLATE_NAMES = (
+        "MAXMIND_ACCOUNT_ID", "MAXMIND_LICENSE_KEY", "DISCORD_WEBHOOK_URL", "NOTIFY_MIN_SEVERITY",
+        "DAILY_DIGEST_HOUR", "RETENTION_DAYS", "HEARTBEAT_TIMEOUT_HOURS", "AUTO_SCAN_DEFAULT",
+        "WEBHOOK_UNBLOCK_URL",
     )
 
     def test_main_reads_every_documented_variable(self):
@@ -1220,12 +1232,12 @@ class PackagingTest(unittest.TestCase):
         self.assertEqual(declarations, expected)
         self.assertRegex(text, r"(?m)^USER 99:100$")
 
-    def test_unraid_template_lists_shared_firewall_fields_and_masks_credentials_and_webhook_urls(self):
+    def test_unraid_template_lists_shared_firewall_fields_and_masks_only_secrets(self):
         configs = {c.get("Target"): c for c in
                    ET.parse(ROOT / "unraid" / "apex-ai-network-analyzer.xml").getroot().iter("Config")}
         self.assertTrue(configs.keys().isdisjoint(self.LEGACY_NAMES))
-        masked = {"FIREWALL_API_KEY", "FIREWALL_API_SECRET",
-                  "FIREWALL_URL", "WEBHOOK_UNBLOCK_URL", "MAXMIND_ACCOUNT_ID", "MAXMIND_LICENSE_KEY"}
+        self.assertTrue(configs.keys().isdisjoint(self.REMOVED_TEMPLATE_NAMES))
+        masked = {"FIREWALL_API_KEY", "FIREWALL_API_SECRET"}
         for name in self.NAMES:
             with self.subTest(name=name):
                 config = configs[name]
@@ -1235,7 +1247,7 @@ class PackagingTest(unittest.TestCase):
                 if name in masked:
                     self.assertFalse((config.text or "").strip())
                     self.assertFalse(config.get("Default"))
-        for name in ("FIREWALL_BLOCK_TARGET", "FIREWALL_VERIFY_SSL"):
+        for name in ("FIREWALL_URL", "FIREWALL_BLOCK_TARGET", "FIREWALL_VERIFY_SSL"):
             self.assertFalse(configs[name].text or configs[name].get("Default"))  # allow legacy values on upgrade
         self.assertEqual(configs["AUTO_BLOCK_TTL_HOURS"].text, "24")
 

@@ -285,3 +285,12 @@ test('blocks sparkline plots timeline block counts when firewall blocks are load
   ui.renderSparklines();
   assert.match(blockTrend.innerHTML, /0\.0,26\.0 160\.0,3\.0/);
 });
+
+test('GUI markup and dynamic labels use Firewall instead of OPNsense', () => {
+  const bodyHtml = markup.split('<body>')[1].replace(/id="st-opnsense"/g, '').replace(/data-act="opnsense-ping"/g, '');
+  assert.doesNotMatch(bodyHtml, /OPNsense/i);
+  const { ui, nodes } = dashboard();
+  ui.BOOT.firewall_configured = true;
+  ui.renderFwBox();
+  assert.match(nodes.get('#kpi-blocked-sub').title, /Firewall$/);
+});

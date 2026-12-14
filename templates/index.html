@@ -776,7 +776,7 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
   </div>
   <div class="statusbar" role="status" aria-label="System status">
     <span class="status" id="st-ollama" data-state="unknown" title="Checking the Ollama connection..."><svg class="ico" aria-hidden="true"><use href="#i-bot"/></svg><span class="k">Local Ollama:</span><span class="v">checking...</span></span>
-    <button class="status" id="st-opnsense" type="button" data-act="opnsense-ping" data-state="unknown" title="Checking the firewall API connection... Click to test it now."><svg class="ico" aria-hidden="true"><use href="#i-firewall"/></svg><span class="k"><span data-fw-label>{{ boot.firewall_provider_label }}</span>:</span><span class="v">checking...</span></button>
+    <button class="status" id="st-opnsense" type="button" data-act="opnsense-ping" data-state="unknown" title="Checking the firewall API connection... Click to test it now."><svg class="ico" aria-hidden="true"><use href="#i-firewall"/></svg><span class="k"><span data-fw-label>Firewall</span>:</span><span class="v">checking...</span></button>
     <span class="status" id="st-syslog" data-state="unknown" title="Syslog collector"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg><span class="k">Suricata Ingest:</span><span class="v">{{ boot['syslog_port'] }}/UDP</span></span>
     <span class="live" id="live" data-state="connecting" role="status"><svg class="ico" aria-hidden="true"><use href="#i-check-circle"/></svg><span class="k">System:</span><span class="v">connecting...</span></span>
   </div>
@@ -789,7 +789,7 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
     <button class="nav-item" type="button" data-act="view" data-view="feed"><svg class="ico" aria-hidden="true"><use href="#i-activity"/></svg>Live Log Stream</button>
     <button class="nav-item" type="button" data-act="view" data-view="map"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg>World Threat Map</button>
     <button class="nav-item" type="button" data-act="view" data-view="copilot"><svg class="ico" aria-hidden="true"><use href="#i-bot"/></svg>AI Triage Copilot</button>
-    <button class="nav-item" type="button" data-act="view" data-view="firewall"><svg class="ico" aria-hidden="true"><use href="#i-firewall"/></svg><span><span data-fw-label>{{ boot.firewall_provider_label }}</span> Rules</span></button>
+    <button class="nav-item" type="button" data-act="view" data-view="firewall"><svg class="ico" aria-hidden="true"><use href="#i-firewall"/></svg><span><span data-fw-label>Firewall</span> Rules</span></button>
     <button class="nav-item" type="button" data-act="settings-open" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg>Settings</button>
     <div class="nav-sep" role="separator"></div>
     <button class="nav-item" type="button" data-act="view" data-view="assets"><svg class="ico" aria-hidden="true"><use href="#i-host"/></svg>Asset Inventory<span class="n" id="assets-count"></span></button>
@@ -871,7 +871,7 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
       <svg class="sparkline sparkline-glow-tip" data-trend="ai_findings" viewBox="0 0 160 28" preserveAspectRatio="none" aria-hidden="true"></svg>
     </article>
     <article class="kpi" id="kpi-blocked-card">
-      <div class="kpi-top"><div class="kpi-label"><span data-fw-label>{{ boot.firewall_provider_label }}</span> Blocked:</div><button class="kpi-link" type="button" data-act="view" data-view="firewall" title="Manage firewall blocks">Rules &rarr;</button></div>
+      <div class="kpi-top"><div class="kpi-label"><span data-fw-label>Firewall</span> Blocked:</div><button class="kpi-link" type="button" data-act="view" data-view="firewall" title="Manage firewall blocks">Rules &rarr;</button></div>
       <div class="kpi-value" id="kpi-blocked">-</div>
       <div class="kpi-sub" id="kpi-blocked-sub">Checking firewall...</div>
       <svg class="sparkline" data-trend="blocks" viewBox="0 0 160 28" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -933,7 +933,7 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
 
   <section class="panel telemetry" data-views="dashboard" aria-labelledby="telemetry-title">
     <div class="panel-head">
-      <h2 id="telemetry-title">Live Telemetry Ingestion (Suricata EVE / <span data-fw-label>{{ boot.firewall_provider_label }}</span> filterlog)<span class="telemetry-scope" id="telemetry-scope"></span></h2>
+      <h2 id="telemetry-title">Live Telemetry Ingestion (Suricata EVE / <span data-fw-label>Firewall</span> filterlog)<span class="telemetry-scope" id="telemetry-scope"></span></h2>
       <button class="btn btn-sm telemetry-all" id="telemetry-show-all" type="button" data-act="view" data-view="feed"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg>Show All</button>
     </div>
     <div class="telemetry-list" id="telemetry-list"><p class="telemetry-message">Loading recent findings...</p></div>
@@ -1024,7 +1024,7 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
 
   <details class="panel fwbox" id="fw-box" data-views="firewall" open>
     <summary>
-      <h2 id="fw-title"><svg class="ico chev" aria-hidden="true"><use href="#i-chevron"/></svg><svg class="ico" aria-hidden="true"><use href="#i-ban"/></svg><span><span data-fw-label>{{ boot.firewall_provider_label }}</span> Firewall Blocks</span></h2>
+      <h2 id="fw-title"><svg class="ico chev" aria-hidden="true"><use href="#i-chevron"/></svg><svg class="ico" aria-hidden="true"><use href="#i-ban"/></svg><span>Firewall Blocks</span></h2>
       <span class="sub" id="fw-sub">Loading firewall blocks...</span>
     </summary>
     <div class="fw-body">
@@ -1107,7 +1107,7 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
           <label class="sr-only" for="sel-format">Log format</label>
           <select class="field" id="sel-format">
             <option value="all">All formats</option>
-            <option value="filterlog">OPNsense filterlog</option>
+            <option value="filterlog">Firewall filterlog</option>
             <option value="suricata">Suricata EVE</option>
             <option value="rfc5424">RFC 5424</option>
             <option value="rfc3164">RFC 3164</option>
@@ -1169,13 +1169,13 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
       <summary>Suggested questions</summary>
       <div class="quick" id="chat-quick" aria-label="Quick prompts">
         <button type="button" id="quick-diagnose" data-act="quick-diagnose" hidden>Diagnose this subnet</button>
-        <button type="button" data-act="quick" data-prompt="What are the biggest threats in my logs right now and how do I block them in OPNsense?">Biggest threats &amp; how to block them</button>
+        <button type="button" data-act="quick" data-prompt="What are the biggest threats in my logs right now and how do I block them in my firewall?">Biggest threats &amp; how to block them</button>
         <button type="button" data-act="quick" data-prompt="Which external IP addresses are attacking me the most, and which of them should I block first?">Top attacking IPs</button>
         <button type="button" data-act="quick" data-prompt="Is anyone brute-forcing SSH, the web GUI or VPN logins? Summarize the evidence and how to stop it.">Brute-force attempts</button>
         <button type="button" data-act="quick" data-prompt="Summarize the recent Suricata IDS alerts by category and tell me which rules or policies I should tune.">Suricata summary</button>
         <button type="button" data-act="quick" data-device="switch" title="Ask about all switches without changing the feed's system filter" data-prompt="Summarize the recent switch events (port link up/down flaps, PoE faults, spanning-tree changes, loops) and tell me what to check or change on the TP-Link / Omada switch.">Switch &amp; PoE issues</button>
-        <button type="button" data-act="quick" data-prompt="Which of the recent alerts are most likely false positives, and how can I safely tune or suppress them in OPNsense?">Likely false positives</button>
-        <button type="button" data-act="quick" data-prompt="Based on what you see in my logs, give me a prioritized OPNsense hardening checklist.">Hardening checklist</button>
+        <button type="button" data-act="quick" data-prompt="Which of the recent alerts are most likely false positives, and how can I safely tune or suppress them in my firewall?">Likely false positives</button>
+        <button type="button" data-act="quick" data-prompt="Based on what you see in my logs, give me a prioritized firewall hardening checklist.">Hardening checklist</button>
       </div>
       </details>
       <form class="chat-form" id="chat-form" autocomplete="off">
@@ -1201,7 +1201,7 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
     <button class="btn btn-sm" type="button" data-act="settings-tab" data-tab="mutes">Mutes &amp; Suppressions</button>
     <button class="btn btn-sm" type="button" data-act="settings-tab" data-tab="labels">Device &amp; Label Overrides</button>
     <button class="btn btn-sm" type="button" data-act="settings-tab" data-tab="inventory">Asset Inventory &amp; Subnets</button>
-    <button class="btn btn-sm" type="button" data-act="settings-tab" data-tab="integrations">OPNsense &amp; Notifications</button>
+    <button class="btn btn-sm" type="button" data-act="settings-tab" data-tab="integrations">Notifications &amp; GeoIP</button>
     <button class="btn btn-sm" type="button" data-act="settings-tab" data-tab="operations">Monitoring &amp; Storage</button>
   </nav>
   <div class="drawer-body">
@@ -1260,7 +1260,7 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
 
 <dialog class="modal" id="block-dlg" aria-labelledby="block-dlg-title" aria-describedby="block-dlg-lead">
   <form id="block-form" autocomplete="off" novalidate>
-    <h3 id="block-dlg-title"><svg class="ico" aria-hidden="true"><use href="#i-ban"/></svg><span>Block IP on <span data-fw-label>{{ boot.firewall_provider_label }}</span></span></h3>
+    <h3 id="block-dlg-title"><svg class="ico" aria-hidden="true"><use href="#i-ban"/></svg><span>Block IP on <span data-fw-label>Firewall</span></span></h3>
     <p class="sub" id="block-dlg-lead"></p>
     <pre class="src" id="block-src" aria-label="Event this block is based on" hidden></pre>
     <label for="block-ip">IP address</label>
@@ -1280,7 +1280,7 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
 'use strict';
 
 const BOOT = {{ boot|tojson }};
-const firewallLabel = () => BOOT.firewall_provider_label || 'Firewall';
+const firewallLabel = () => 'Firewall';
 const firewallTarget = () => firewallLabel() + (BOOT.block_alias ? ' (' + BOOT.block_alias + ')' : '');
 const PAGE_SIZE = 50;
 const MAX_FEED_ROWS = 200;
@@ -1302,7 +1302,7 @@ const SUBNETS_EVERY_MS = 30000;
 const SUBNETS_EMPTY_RETRY_MS = 4000;
 
 const FORMAT_META = {
-  filterlog: { label: 'filterlog', long: 'OPNsense filterlog', color: '#38bdf8' },
+  filterlog: { label: 'filterlog', long: 'Firewall filterlog', color: '#38bdf8' },
   suricata: { label: 'Suricata', long: 'Suricata EVE', color: '#f472b6' },
   rfc5424: { label: 'RFC 5424', long: 'RFC 5424', color: '#34d399' },
   rfc3164: { label: 'RFC 3164', long: 'RFC 3164', color: '#fbbf24' },
@@ -1314,7 +1314,7 @@ const SEV_ORDER = Array.isArray(BOOT.severities) && BOOT.severities.length ? BOO
 
 // Reporting-device roles (device_type from the API): badge colour class, icon and a plain-language role for the Details view.
 const DEVICE_META = {
-  firewall: { cls: 'dev-fw', icon: 'shield', label: 'OPNsense Firewall', role: 'Firewall / router: OPNsense rules, IDS, DNS and VPN events' },
+  firewall: { cls: 'dev-fw', icon: 'shield', label: 'Firewall', role: 'Firewall / router: firewall rules, IDS, DNS and VPN events' },
   switch: { cls: 'dev-sw', icon: 'switch', label: 'TP-Link / Omada Switch', role: 'Layer 2/3 switch: PoE, spanning tree and port link events' },
   ap: { cls: 'dev-host', icon: 'host', label: 'Access Point', role: 'Wireless access point: associations, authentication and radio events' },
   host: { cls: 'dev-host', icon: 'host', label: 'Network Host', role: 'Other syslog sender: a server, access point or network device' },
@@ -2648,9 +2648,9 @@ function emptyHTML() {
       + 'Routine traffic is filtered out so Ollama only sees high-value events (firewall blocks, IDS alerts, auth failures, errors, crashes).</p>'
       + '<button type="button" class="btn" data-act="scope" data-scope="all">Show all logs</button>';
   }
-  return '<h3>No logs yet</h3><p>Configure OPNsense to forward syslog to this collector.</p>'
+  return '<h3>No logs yet</h3><p>Configure your firewall to forward syslog to this collector.</p>'
     + '<div class="hints"><ol>'
-    + '<li>OPNsense: <b>System &rsaquo; Settings &rsaquo; Logging &rsaquo; Targets</b>, add a target</li>'
+    + '<li>Firewall: configure a remote syslog target in your firewall logging settings</li>'
     + '<li>Transport <code>UDP4</code>, host <code>' + esc(location.hostname || 'this-host') + '</code>, port <code>' + esc(port) + '</code></li>'
     + '<li>Applications: <code>filter</code> and <code>suricata</code> (plus anything else you want analyzed)</li>'
     + '</ol></div>';
@@ -3973,7 +3973,7 @@ function renderOpnsenseHealth(h, fromPing = false) {
   S.opnsenseHealth = h;
   const detail = String(h.detail || '');
   setStatus('#st-opnsense', pill[0], pill[1], detail + '\nClick to test the connection now.');
-  $('#st-opnsense').setAttribute('aria-label', (h.label || firewallLabel() + ': ' + pill[1]) + '. ' + detail + ' Click to test the connection now.');
+  $('#st-opnsense').setAttribute('aria-label', firewallLabel() + ': ' + pill[1] + '. ' + detail + ' Click to test the connection now.');
 }
 
 async function pingOpnsense(btn) {
@@ -3985,7 +3985,7 @@ async function pingOpnsense(btn) {
     const h = await api('/api/firewall/ping', { method: 'POST' });
     renderOpnsenseHealth(h, true);
     const kind = h && h.state === 'online' ? 'ok' : h && h.state === 'offline' ? 'err' : 'warn';
-    toast((h && h.label ? h.label : firewallLabel()) + ': ' + (h && h.detail ? h.detail : 'no answer'), kind, kind === 'ok' ? 5000 : 9000);
+    toast(firewallLabel() + ': ' + (h && h.detail ? h.detail : 'no answer'), kind, kind === 'ok' ? 5000 : 9000);
   } catch (err) {
     if (S.opnsenseHealth) renderOpnsenseHealth(S.opnsenseHealth, true);
     else setStatus('#st-opnsense', 'unknown', 'unknown', 'Click to test the firewall API connection.');
@@ -4365,7 +4365,7 @@ function diagnoseScope() {
   quickPrompt('Diagnose the activity' + (system ? ' reported by ' + system : '')
     + (scope.subnet ? ' on subnet ' + scope.subnet : '')
     + ': which hosts are most active, what is being blocked, alerted or failing, is anything suspicious or misconfigured, '
-    + 'and what should I change ' + (system ? 'on the reporting system' : 'in OPNsense') + '?');
+    + 'and what should I change ' + (system ? 'on the reporting system' : 'on the firewall') + '?');
 }
 
 async function copyThreatIps(btn) {
@@ -4933,15 +4933,11 @@ function renderRules() {
         + '</p><div class="toolbar">' + featureButton('Edit', 'inventory-edit', r.id) + featureButton('Delete', 'inventory-delete', r.id)
         + '</div></div>').join('') + '</div>';
   } else if (RULES.tab === 'integrations') {
-    html = '<p class="sub">Secrets stay on the server. Save changes before testing. Configure the alias and a firewall rule in OPNsense first. '
-      + 'Only confirmed High/Critical external network/auth threats can auto-block; internal and protected addresses are always refused.</p>'
-      + '<form data-feature-form="settings"><h3>OPNsense</h3><div class="settings-grid">'
-      + settingsField('opnsense_url','URL (https://firewall)')
-      + settingsField('opnsense_key','API key') + settingsField('opnsense_secret','API secret')
-      + settingsField('opnsense_alias_name','Alias name') + settingsField('opnsense_verify_ssl','Verify TLS certificate')
-      + settingsField('auto_block_enabled','Enable automatic blocking')
-      + settingsField('auto_block_min_severity','Auto-block minimum severity',['Critical','High'])
-      + settingsField('block_ttl_hours','Block TTL (hours)') + '</div><h3>Notifications</h3><div class="settings-grid">'
+    html = '<p class="sub">Secrets stay on the server. Save changes before testing. Firewall connection and auto-blocking settings '
+      + '(<code>FIREWALL_PROVIDER</code>, <code>FIREWALL_URL</code>, <code>FIREWALL_API_KEY</code>, <code>FIREWALL_API_SECRET</code>, '
+      + '<code>FIREWALL_BLOCK_TARGET</code>, <code>FIREWALL_VERIFY_SSL</code>, <code>AUTO_BLOCK_*</code>) are configured in your Docker / Unraid container settings. '
+      + 'Click the firewall status pill in the top bar anytime to test the connection.</p>'
+      + '<form data-feature-form="settings"><h3>Notifications</h3><div class="settings-grid">'
       + settingsField('webhook_type','Webhook type',['ntfy','discord','homeassistant','generic'])
       + settingsField('webhook_url','Webhook URL / ntfy topic URL') + settingsField('auth_token','Bearer token (optional)')
       + settingsField('min_severity','Minimum severity',['High','Critical'])
@@ -4953,7 +4949,7 @@ function renderRules() {
       + settingsField('home_lat','Home Lab latitude') + settingsField('home_lon','Home Lab longitude')
       + settingsField('home_label','Home Lab map label')
       + '</div><button class="btn btn-primary">Save integrations</button></form><div class="toolbar">'
-      + featureButton('Test OPNsense connection','test-firewall') + featureButton('Test notification','test-notification')
+      + featureButton('Test notification','test-notification')
       + featureButton('Disable notifications (clear URL)','clear-webhook') + '</div>';
   } else {
     html = '<form data-feature-form="settings"><h3>Grouping, feeds and retention</h3><div class="settings-grid">'
@@ -5043,10 +5039,6 @@ function handleFeatureButton(button) {
       if (!window.confirm('Delete this rule?')) return;
       const path = action === 'mute-delete' ? '/api/rules/suppressions/' : action === 'label-delete' ? '/api/rules/labels/' : '/api/inventory/';
       await api(path+id, {method:'DELETE'});
-    } else if (action === 'test-firewall') {
-      const r = await api('/api/opnsense/ping', {method:'POST'});
-      if (r.state !== 'online') throw new Error(r.detail);
-      toast(r.detail, 'success'); return;
     } else if (action === 'test-notification') {
       await api('/api/notifications/test', {method:'POST'});
       toast('Test notification sent.', 'success'); return;

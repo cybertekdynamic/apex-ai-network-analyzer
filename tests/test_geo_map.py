@@ -81,6 +81,25 @@ class GeoMapApiTests(unittest.IsolatedAsyncioTestCase):
         hidden = await self.client.get("/api/geo-map?hours=24&hide_blocked=true")
         self.assertEqual(hidden.json()["origins"], [])
 
+    async def test_geo_map_includes_wan_isp_and_outbound_egress_flows(self):
+        wan_ip = "93.184.216.34"
+        outbound_ip = "1.1.1.1"
+        self.db.save_rule("inventory", main.InventoryInput(
+            ip_or_cidr=wan_ip, friendly_name="Main ISP WAN", protected_from_block=True,
+        ).model_dump())
+        # Inbound to WAN/ISP IP (public -> public WAN) and outbound egress (internal -> public)
+        self.add_log(source=SOURCE, destination=wan_ip, summary="Inbound WAN scan")
+        self.add_log(source=DESTINATION, destination=outbound_ip, summary="Outbound C2 beacon")
+
+        response = await self.client.get("/api/geo-map?hours=24")
+        self.assertEqual(response.status_code, 200, response.text)
+        data = response.json()
+        origin_ips = {o["src_ip"] for o in data["origins"]}
+        self.assertEqual(origin_ips, {SOURCE, outbound_ip})
+        flow_targets = {(f["src_ip"], f["dest_ip"], f["target_name"]) for f in data["flows"]}
+        self.assertIn((SOURCE, wan_ip, "Main ISP WAN"), flow_targets)
+        self.assertIn((outbound_ip, DESTINATION, "Application server"), flow_targets)
+
     async def test_all_time_map_and_timeline_include_older_retained_events(self):
         log_id = self.add_log()
         old = main.iso_utc(datetime.now(timezone.utc) - timedelta(days=40))

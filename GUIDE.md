@@ -165,7 +165,7 @@ The sidebar organizes the workspace:
 - **Live Log Stream** retains the full findings feed, hourly timeline, busiest devices, severity/format breakdowns, and all filtering and triage actions.
 - **World Threat Map** opens a larger offline map. **Filters** exposes severity, flow-arc, blocked-IP, and collapse controls. Use the zoom buttons or mouse wheel to zoom, and drag the map background to pan. Country and source-IP selections open matching logs. The ASN overlay ranks organizations by observed occurrence counts; missing GeoIP data is identified rather than replaced with sample locations.
 - **AI Triage Copilot** provides **Ask Across Logs** and correlated incidents alongside the chat. The copilot also stays available beside the other workspaces on wider screens and stacks below them on smaller screens. **Suggested questions** expands the existing quick prompts.
-- **OPNsense Rules** (named for the configured firewall provider) opens the existing active-block and block-history controls; it is not an editor for arbitrary firewall rules. Configure the integration through **Settings**.
+- **OPNsense Rules** (named for the configured firewall provider) opens the existing active-block and block-history controls; it is not an editor for arbitrary firewall rules. Configure firewall credentials and auto-blocking in your Docker / Unraid container settings.
 - **Asset Inventory** opens discovered devices, search, and trust controls. **Settings**, **Daily Digest**, and **System & Tools** remain available from the sidebar.
 
 The global time-window buttons apply across views. Navigation preserves feed filters and the chat conversation. The live stream, map, inventory, copilot, and firewall views can be bookmarked with `#feed`, `#map`, `#assets`, `#copilot`, and `#firewall`; the root URL opens the overview.
@@ -256,12 +256,12 @@ Every action has an audit outcome. Active blocks receive a TTL and an expiry wor
 
 1. Create a firewall alias of type **Host(s)** using the configured alias name (new installs default to `apex_blocked_ips`).
 2. Create and review a firewall rule that references that alias. The application adds/removes alias members; it does not design your policy or decide where the rule belongs.
-3. Create a dedicated API credential with only the permissions needed to manage alias members, apply the filter, and check status. Store its key and secret in Settings & Rules or a deployment secret store.
-4. Enter the OPNsense origin URL, alias name, credentials, and TLS verification preference. Use a trusted certificate and enable verification where practical. Disabling verification accepts an untrusted/self-signed certificate and weakens protection against interception.
-5. Test the connection and inspect the alias/rule behavior with a controlled, public test address before enabling auto-block.
-6. Configure the TTL, minimum severity, and whitelist. Keep auto-block disabled until you have validated the full behavior and recovery path.
+3. Create a dedicated API credential with only the permissions needed to manage alias members, apply the filter, and check status. Store its key and secret in your Docker / Unraid container settings (or a deployment secret store).
+4. Set `FIREWALL_PROVIDER=opnsense`, `FIREWALL_URL`, `FIREWALL_API_KEY`, `FIREWALL_API_SECRET`, `FIREWALL_BLOCK_TARGET`, and `FIREWALL_VERIFY_SSL` in your container environment. Use a trusted certificate and enable verification where practical. Disabling verification accepts an untrusted/self-signed certificate and weakens protection against interception.
+5. Click the OPNsense status pill in the top bar to test the connection, and inspect the alias/rule behavior with a controlled, public test address before enabling auto-block.
+6. Set `AUTO_BLOCK_TTL_HOURS`, `AUTO_BLOCK_MIN_SEVERITY`, and `AUTO_BLOCK_WHITELIST` in your container environment. Keep `AUTO_BLOCK_ENABLED=false` until you have validated the full behavior and recovery path.
 
-Changing the firewall URL or alias while active blocks exist is rejected. Unblock them first or wait for expiry, then change settings.
+Unblock active addresses before changing `FIREWALL_URL` or `FIREWALL_BLOCK_TARGET` in your container settings.
 
 ### Notifications
 
@@ -333,7 +333,7 @@ The source map is a fallback when the application/message does not identify a ca
 | `GEOIP_COUNTRY_DB` | `/app/data/GeoLite2-Country.mmdb` | Optional local Country or City MaxMind database. |
 | `GEOIP_ASN_DB` | `/app/data/GeoLite2-ASN.mmdb` | Optional local ASN database. |
 | `GEOIP_CITY_DB` | `/app/data/geoip/GeoLite2-City.mmdb` | City edition used for country, city, and source coordinates; legacy root-level paths are also checked. |
-| `MAXMIND_ACCOUNT_ID`, `MAXMIND_LICENSE_KEY` | empty | Optional MaxMind credentials for automatic City and ASN downloads. They can also be saved under **Settings & Rules → OPNsense & Notifications → GeoIP & Map**; credentials are redacted by the settings API. |
+| `MAXMIND_ACCOUNT_ID`, `MAXMIND_LICENSE_KEY` | empty | Optional MaxMind credentials for automatic City and ASN downloads. They can also be saved under **Settings & Rules → Notifications & GeoIP → GeoIP & Map**; credentials are redacted by the settings API. |
 | `THREAT_INTEL_ENABLED` | `true` | Enables the built-in/local threat feed service. |
 | `DISCORD_WEBHOOK_URL` | empty | Legacy initial notification destination; use the current notification settings UI for new configuration. |
 | `NOTIFY_MIN_SEVERITY` | `Critical` | Legacy initial threshold: `Critical` or `High`. |
@@ -343,31 +343,29 @@ Alternatively, place City/Country and ASN databases under `/app/data/geoip/`. Da
 
 ### Firewall provider settings
 
-The Unraid template uses one set of `FIREWALL_*` fields for all providers. For OPNsense you can also configure the connection in **Settings & Rules**. Keep secrets out of committed Compose files.
+The Unraid template uses one set of `FIREWALL_*` fields for all providers; all firewall connection and auto-blocking settings are configured through container environment variables rather than the web UI. Keep secrets out of committed Compose files.
 
 | Variable | Default | Description |
 | --- | --- | --- |
 | `FIREWALL_PROVIDER` | `opnsense` | Select `opnsense`, `pfsense`, `unifi`, or `webhook`. Unblock active entries before switching providers. |
 | `FIREWALL_URL` | empty | Firewall base URL, or the full block URL for a webhook. Do not embed credentials in the URL's authority. |
 | `FIREWALL_API_KEY`, `FIREWALL_API_SECRET` | empty | Credentials for the selected provider. UniFi uses only the key. |
-| `FIREWALL_BLOCK_TARGET` | `apex_blocked_ips` | Existing OPNsense/pfSense alias, UniFi group name or ID, or webhook target label. |
+| `FIREWALL_BLOCK_TARGET` | `apex_blocked_ips` | Universal target used for both block and unblock actions: existing OPNsense/pfSense alias, UniFi group name or ID, or webhook target label. |
 | `FIREWALL_VERIFY_SSL` | `false` | Verify the provider's TLS certificate; enable with a trusted certificate. |
 | `AUTO_BLOCK_ENABLED` | `false` | Auto-block switch. Remains off until deliberately enabled. |
-| `AUTO_BLOCK_MIN_SEVERITY` | `Critical` | Initial threshold: `Critical` or `High`. |
-| `AUTO_BLOCK_TTL_HOURS` | `24` | Initial block time-to-live, from 1 hour to 1 year. |
+| `AUTO_BLOCK_MIN_SEVERITY` | `Critical` | Minimum threshold: `Critical` or `High`. |
+| `AUTO_BLOCK_TTL_HOURS` | `24` | Block time-to-live, from 1 hour to 1 year. |
 | `AUTO_BLOCK_WHITELIST` | empty | Additional comma-separated IP/CIDR exclusions. Built-in safety ranges cannot be overridden. |
 | `UNIFI_SITE` | `default` | Site name for the relevant UniFi integration. |
 | `WEBHOOK_UNBLOCK_URL` | empty | Unblock callback URL for the webhook firewall provider. |
 
-Older templates may still show `OPNSENSE_*` connection fields. Each is a fallback for its blank `FIREWALL_*` counterpart, including when a different provider is selected. See the [upgrade guide](./UPGRADE.md#before-rebuilding) before removing them. For OPNsense, environment values seed missing SQLite settings; they do not override saved dashboard settings.
+Older templates may still show `OPNSENSE_*` connection fields. Each is a fallback for its blank `FIREWALL_*` counterpart, including when a different provider is selected. See the [upgrade guide](./UPGRADE.md#before-rebuilding) before removing them.
 
 ### Settings & Rules values
 
 | Setting | Default | Range / notes |
 | --- | --- | --- |
 | Dedup window | 900 seconds | 1–86,400 seconds. |
-| OPNsense alias | `apex_blocked_ips` on new install | Alias name: letters/digits/underscore, must not start with a digit, max 32 characters. |
-| Auto-block | Off | Minimum severity High or Critical; TTL 1–8,760 hours. |
 | Notification provider | Discord-compatible type | `ntfy`, `discord`, `homeassistant`, or `generic`. |
 | Notification severity | High | High or Critical. |
 | Digest schedule | 07:00 local | Hour 0–23; `-1` disables. |

@@ -117,7 +117,7 @@ Collection and the dashboard remain available without Ollama; model-based triage
 ## Optional MaxMind GeoLite2
 
 1. Obtain a MaxMind account and a license key with access to GeoLite2 downloads.
-2. In **Settings & Rules -> OPNsense & Notifications -> GeoIP & Map**, enter the account ID and license key, then request a database update. Alternatively supply `MAXMIND_ACCOUNT_ID` and `MAXMIND_LICENSE_KEY` as runtime variables on first installation.
+2. In **Settings & Rules -> Notifications & GeoIP -> GeoIP & Map**, enter the account ID and license key, then request a database update. Alternatively supply `MAXMIND_ACCOUNT_ID` and `MAXMIND_LICENSE_KEY` as runtime variables on first installation.
 3. City and ASN databases are installed under `/app/data/geoip/`. Downloads use authenticated HTTPS, atomic file replacement, and reader reloads.
 4. Configure your map's local-network label and anchor coordinates. New installs use the neutral placeholder `(0, 0)`, not a real location.
 

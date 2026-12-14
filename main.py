@@ -1530,14 +1530,6 @@ class FeatureSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     dedup_window_seconds: int = Field(default=900, ge=1, le=86400)
-    opnsense_url: str = Field(default=FIREWALL_URL if FIREWALL_PROVIDER == "opnsense" else OPNSENSE_URL, max_length=2048)
-    opnsense_key: str = Field(default=FIREWALL_API_KEY, max_length=1024)
-    opnsense_secret: str = Field(default=FIREWALL_API_SECRET, max_length=1024)
-    opnsense_alias_name: str = Field(default=FIREWALL_BLOCK_TARGET, pattern=r"^[A-Za-z_][A-Za-z0-9_]{0,31}$")
-    opnsense_verify_ssl: bool = FIREWALL_VERIFY_SSL
-    auto_block_enabled: bool = AUTO_BLOCK_ENABLED
-    auto_block_min_severity: Literal["High", "Critical"] = "High" if AUTO_BLOCK_MIN_SEVERITY == "High" else "Critical"
-    block_ttl_hours: int = Field(default=AUTO_BLOCK_TTL_HOURS, ge=1, le=8760)
     webhook_type: Literal["ntfy", "discord", "homeassistant", "generic"] = "discord"
     webhook_url: str = Field(default=DISCORD_WEBHOOK_URL, max_length=2048)
     auth_token: str = Field(default="", max_length=2048)
@@ -1556,20 +1548,13 @@ class FeatureSettings(BaseModel):
     home_lon: float = Field(default=0.0, ge=-180, le=180)
     home_label: str = Field(default="Local Network", min_length=1, max_length=100)
 
-    @field_validator("opnsense_url", "webhook_url")
+    @field_validator("webhook_url")
     @classmethod
     def _url(cls, value: str) -> str:
         value = validated_http_url(value.strip())
         if any(c in value for c in ("\n", "\r", "\t")):
             raise ValueError("URL must not contain newlines")
         return value
-
-    @field_validator("opnsense_url")
-    @classmethod
-    def _origin(cls, value: str) -> str:
-        if value and (urlsplit(value).path.strip("/") or urlsplit(value).query):
-            raise ValueError("OPNsense URL must be an origin, without a path or query")
-        return value.rstrip("/")
 
     @field_validator("threat_feed_urls")
     @classmethod
@@ -2495,7 +2480,7 @@ class Database:
 
     def geo_map(self, hours: int | None, category: str | None, severities: list[str] | None,
                 hide_blocked: bool) -> dict[str, list[dict[str, Any]]]:
-        where = ["status != 'resolved'", "src_ip IS NOT NULL", "dst_ip IS NOT NULL"]
+        where = ["status != 'resolved'", "src_ip IS NOT NULL"]
         params: list[Any] = []
         if hours:
             where.append("COALESCE(last_seen, received_at) >= ?")
@@ -2509,9 +2494,9 @@ class Database:
             params.extend(severities)
         with self._read_lock:
             rows = self._reader.execute(
-                "SELECT id, received_at, last_seen, hit_count, occurrence_count, src_ip, dst_ip, summary_raw, "
-                "raw_message, ai_severity, log_category, app_name, country_code, country_name, city, asn_org, "
-                "src_lat, src_lon, asset_context FROM logs WHERE " + " AND ".join(where), params,
+                "SELECT id, received_at, last_seen, hit_count, occurrence_count, src_ip, dst_ip, source_host, "
+                "summary_raw, raw_message, ai_severity, log_category, app_name, country_code, country_name, city, "
+                "asn_org, src_lat, src_lon, asset_context FROM logs WHERE " + " AND ".join(where), params,
             ).fetchall()
             blocks = {r[0] for r in self._reader.execute("SELECT ip FROM active_blocks")}
         origins: dict[str, dict[str, Any]] = {}
@@ -2520,33 +2505,69 @@ class Database:
         for raw in rows:
             row = dict(raw)
             src, dst = row["src_ip"], row["dst_ip"]
-            if not is_public_ip(src) or not is_internal_ip(dst):
+            src_pub, dst_pub = is_public_ip(src), bool(dst and is_public_ip(dst))
+            src_int, dst_int = is_internal_ip(src), bool(dst and is_internal_ip(dst))
+            if src_pub and (dst_int or not dst):
+                remote_ip, local_ip = src, (dst or row.get("source_host") or "Local Network")
+            elif src_int and dst_pub:
+                remote_ip, local_ip = dst, src
+            elif src_pub and dst_pub and src != dst:
+                # WAN / ISP interface traffic (e.g. external -> public WAN IP, or public WAN IP -> external)
+                if self.protected_asset(src) and not self.protected_asset(dst):
+                    remote_ip, local_ip = dst, src
+                else:
+                    remote_ip, local_ip = src, dst
+            else:
                 continue
-            if (row["src_lat"] is None or row["src_lon"] is None) and self.geoip is not None:
-                country, _ = self.geoip.lookup(src)
-                location = (country or {}).get("location") or {}
-                if location.get("latitude") is not None and location.get("longitude") is not None:
-                    row["src_lat"], row["src_lon"] = location["latitude"], location["longitude"]
-                    coordinate_updates.append((row["src_lat"], row["src_lon"], row["id"]))
-            blocked = src in blocks
+
+            if remote_ip == src:
+                cc, cn, city, asn_org = row["country_code"], row["country_name"], row["city"], row["asn_org"]
+                lat, lon = row["src_lat"], row["src_lon"]
+                if (lat is None or lon is None) and self.geoip is not None:
+                    country, asn = self.geoip.lookup(remote_ip)
+                    location = (country or {}).get("location") or {}
+                    if location.get("latitude") is not None and location.get("longitude") is not None:
+                        lat, lon = location["latitude"], location["longitude"]
+                        coordinate_updates.append((lat, lon, row["id"]))
+                    if not cc and country:
+                        cc = country.get("iso_code")
+                    if not cn and country:
+                        cn = country.get("name")
+                    if not city and country:
+                        city = country.get("city")
+                    if not asn_org and asn:
+                        asn_org = asn.get("org")
+            else:
+                cc = cn = city = asn_org = lat = lon = None
+                if self.geoip is not None:
+                    country, asn = self.geoip.lookup(remote_ip)
+                    location = (country or {}).get("location") or {}
+                    cc = (country or {}).get("iso_code")
+                    cn = (country or {}).get("name")
+                    city = (country or {}).get("city")
+                    asn_org = (asn or {}).get("org")
+                    lat, lon = location.get("latitude"), location.get("longitude")
+
+            blocked = remote_ip in blocks
             if hide_blocked and blocked:
                 continue
             port = extract_dst_port(row["summary_raw"], row["raw_message"])
             assets = []
-            with contextlib.suppress(TypeError, json.JSONDecodeError):
-                assets = json.loads(row.get("asset_context") or "[]")
+            if local_ip == dst:
+                with contextlib.suppress(TypeError, json.JSONDecodeError):
+                    assets = json.loads(row.get("asset_context") or "[]")
             target = next((a.get("friendly_name") for a in assets if a.get("friendly_name")), None)
             if not target:
-                target = next((a["friendly_name"] for a in self.assets_for(dst) if a.get("friendly_name")), dst)
+                target = next((a["friendly_name"] for a in self.assets_for(local_ip) if a.get("friendly_name")), local_ip)
             target_label = f"{target}:{port}" if port else target
-            origin = origins.setdefault(src, {
-                "src_ip": src, "country_code": row["country_code"], "country_name": row["country_name"],
-                "city": row["city"], "asn_org": row["asn_org"], "src_lat": row["src_lat"], "src_lon": row["src_lon"],
+            origin = origins.setdefault(remote_ip, {
+                "src_ip": remote_ip, "country_code": cc, "country_name": cn,
+                "city": city, "asn_org": asn_org, "src_lat": lat, "src_lon": lon,
                 "is_blocked": blocked, "event_count": 0, "occurrence_sum": 0, "max_severity": None,
                 "top_signatures": Counter(),
             })
-            flow = flows.setdefault((src, dst, port, target_label), {
-                "src_ip": src, "dest_ip": dst, "dest_port": port, "target_name": target,
+            flow = flows.setdefault((remote_ip, local_ip, port, target_label), {
+                "src_ip": remote_ip, "dest_ip": local_ip, "dest_port": port, "target_name": target,
                 "target_label": target_label, "is_blocked": blocked, "event_count": 0, "occurrence_sum": 0,
                 "max_severity": None, "top_signatures": Counter(),
             })
@@ -7395,7 +7416,6 @@ class OpnsenseProvider(_HttpFirewallProvider):
     display_name = "OPNsense"
     verify_setting = "OPNSENSE_VERIFY_SSL"
     auth_hint = "verify API key/secret and Firewall: Diagnostics: Aliases permissions"
-    config_hint = "in Settings & Rules > OPNsense & Notifications"
 
     def config_problem(self) -> str | None:
         missing = self._missing(OPNSENSE_URL=self.url, OPNSENSE_API_KEY=self.api_key, OPNSENSE_API_SECRET=self.api_secret)
@@ -7410,16 +7430,19 @@ class OpnsenseProvider(_HttpFirewallProvider):
     async def _probe(self, client: httpx.AsyncClient) -> httpx.Response:
         return await self._request(client, "GET", f"{self.url}/api/firewall/alias_util/list/{self.target}")
 
-    async def _post(self, client: httpx.AsyncClient, path: str, **kwargs: Any) -> None:
+    async def _post(self, client: httpx.AsyncClient, path: str, *, ok_statuses: tuple[str, ...] = ("done", "ok"),
+                    **kwargs: Any) -> None:
         body = self._json(await self._request(client, "POST", self.url + path, **kwargs))
         outcome = str(body.get("status") or "").lower()
-        if outcome not in ("done", "ok"):
+        if outcome not in ok_statuses:
             detail = _collapse(str(body.get("status_msg") or body.get("message") or ""), 120)
             raise FirewallError(f"OPNsense answered '{_collapse(outcome, 40) or 'no status'}'" + (f": {detail}" if detail else ""))
 
     async def _update(self, action: str, ip: str) -> None:
+        ok_statuses = ("done", "ok", "not_found") if action == "delete" else ("done", "ok")
         async with self._client() as client:
-            await self._post(client, f"/api/firewall/alias_util/{action}/{self.target}", json={"address": ip})
+            await self._post(client, f"/api/firewall/alias_util/{action}/{self.target}",
+                             ok_statuses=ok_statuses, json={"address": ip})
             try:
                 await self._post(client, "/api/firewall/filter/apply")
             except FirewallError as exc:
@@ -8160,18 +8183,11 @@ class AppState:
         await self._listen()
 
     def apply_feature_settings(self) -> None:
-        global FIREWALL, AUTO_BLOCK_ENABLED, AUTO_BLOCK_MIN_SEVERITY, AUTO_BLOCK_TTL_HOURS
         config = self.db.config
-        if FIREWALL_PROVIDER == "opnsense":
-            FIREWALL = OPNsenseClient(config.opnsense_url, config.opnsense_key, config.opnsense_secret,
-                                      config.opnsense_alias_name, config.opnsense_verify_ssl)
-        AUTO_BLOCK_ENABLED, AUTO_BLOCK_MIN_SEVERITY = config.auto_block_enabled, config.auto_block_min_severity
-        AUTO_BLOCK_TTL_HOURS = config.block_ttl_hours
         self.notifier.url, self.notifier.webhook_type = config.webhook_url, config.webhook_type
         self.notifier.auth_token = config.auth_token
         self.notifier.min_severity = config.min_severity
         self.notifier.min_rank = SEVERITY_RANK[config.min_severity]
-        self.opnsense_health = None
 
     def _finding_hook(self, row: dict[str, Any], correlated: bool = False) -> None:
         """A fresh verdict (Auto-Scan triage or a correlated burst): push it to Discord and auto-block when enabled."""
@@ -8949,7 +8965,7 @@ async def api_digest_send_now():
     """Compute and post the daily security digest immediately (does not affect the daily schedule)."""
     digest = STATE.digest
     if not STATE.notifier.enabled:
-        raise HTTPException(400, "Save a notification destination in Settings & Rules > OPNsense & Notifications.")
+        raise HTTPException(400, "Save a notification destination in Settings & Rules > Notifications & GeoIP.")
     try:
         result = await digest.send()
     except httpx.HTTPError as exc:
@@ -8974,7 +8990,7 @@ async def api_test_webhook():
     """Send a test notification to the saved destination."""
     notifier = STATE.notifier
     if not notifier.enabled:
-        raise HTTPException(400, "Save a notification destination in Settings & Rules > OPNsense & Notifications.")
+        raise HTTPException(400, "Save a notification destination in Settings & Rules > Notifications & GeoIP.")
     try:
         await notifier.send_test()
     except Exception as exc:
@@ -8984,7 +9000,7 @@ async def api_test_webhook():
     return {"ok": True, "min_severity": notifier.min_severity}
 
 
-SECRET_SETTINGS = frozenset({"opnsense_key", "opnsense_secret", "auth_token", "webhook_url"})
+SECRET_SETTINGS = frozenset({"auth_token", "webhook_url"})
 REDACTED_SETTINGS = SECRET_SETTINGS | frozenset({"maxmind_account_id", "maxmind_license_key"})
 
 
@@ -9004,10 +9020,6 @@ async def api_save_feature_settings(changes: dict[str, Any]):
             config = FeatureSettings.model_validate({**STATE.db.config.model_dump(), **changes})
         except ValidationError as exc:
             raise HTTPException(422, [{"loc": e["loc"], "msg": e["msg"]} for e in exc.errors()]) from None
-        old = STATE.db.config
-        if (config.opnsense_url, config.opnsense_alias_name) != (old.opnsense_url, old.opnsense_alias_name):
-            if await asyncio.to_thread(STATE.db.list_blocks):
-                raise HTTPException(409, "Unblock existing addresses before changing the firewall URL or alias.")
         await asyncio.to_thread(STATE.db.save_feature_settings, config)
         STATE.apply_feature_settings()
         if maxmind_credentials_configured(config.maxmind_account_id, config.maxmind_license_key) and not any(

@@ -9,7 +9,7 @@ For complete installation, configuration, dashboard, API, safety, and troublesho
 3. Pull the published image with `docker compose pull`, then run `docker compose up -d`. For a source build, see [README.md](./README.md). Run one worker, as before.
 4. Open **Settings & Rules**. Review retention, the container's `TZ`, integrations, and monitoring before enabling automated actions. The dashboard has administrative capabilities; keep it on a trusted management network or behind an authenticated reverse proxy.
 
-**Existing Unraid firewall settings:** The current template publishes only the shared `FIREWALL_*` fields. A saved user template can still contain the five `OPNSENSE_*` fields, and the application still reads them. If keeping the same firewall, migrate any values you rely on before removing the old fields: `OPNSENSE_URL`, `OPNSENSE_API_KEY`, `OPNSENSE_API_SECRET`, and `OPNSENSE_VERIFY_SSL` map to the same suffix under `FIREWALL_`; `OPNSENSE_BLOCK_ALIAS` maps to `FIREWALL_BLOCK_TARGET`. Saved OPNsense dashboard settings still take precedence.
+**Existing Unraid firewall settings:** The current template publishes only the shared `FIREWALL_*` fields. A saved user template can still contain the five `OPNSENSE_*` fields, and the application still reads them. If keeping the same firewall, migrate any values you rely on before removing the old fields: `OPNSENSE_URL`, `OPNSENSE_API_KEY`, `OPNSENSE_API_SECRET`, and `OPNSENSE_VERIFY_SSL` map to the same suffix under `FIREWALL_`; `OPNSENSE_BLOCK_ALIAS` maps to `FIREWALL_BLOCK_TARGET`. Firewall and auto-block settings are now controlled strictly by container environment variables (`FIREWALL_*` / `AUTO_BLOCK_*`), not saved dashboard settings.
 
 If switching providers, disable auto-block and unblock active entries on the old firewall first. Set the new provider's own connection details and remove stale legacy values in the same container edit: a blank shared field can otherwise inherit an old endpoint or secret. Test the new connection before enabling blocking.
 
@@ -45,7 +45,7 @@ Optional files:
 | `/app/data/threat_intel.json` | Existing feed cache, imported into SQLite when needed and still maintained |
 | `/app/data/learned_context.txt` | Existing local learning file, unchanged |
 
-Existing root-level `/app/data/GeoLite2-*.mmdb` files remain readable. The updater installs the City and ASN editions into `/app/data/geoip/`, refreshes them in the background, and hot-reloads readers. Configure credentials and the Home Lab coordinates in **Settings & Rules → OPNsense & Notifications → GeoIP & Map**. Missing MMDB files simply leave enrichment absent. The map uses only the bundled vector file; it requests no external map tiles or GeoIP service.
+Existing root-level `/app/data/GeoLite2-*.mmdb` files remain readable. The updater installs the City and ASN editions into `/app/data/geoip/`, refreshes them in the background, and hot-reloads readers. Configure credentials and the Home Lab coordinates in **Settings & Rules → Notifications & GeoIP → GeoIP & Map**. Missing MMDB files simply leave enrichment absent. The map uses only the bundled vector file; it requests no external map tiles or GeoIP service.
 
 ## Behavior and safe defaults
 

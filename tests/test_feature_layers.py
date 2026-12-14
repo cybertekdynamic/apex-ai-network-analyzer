@@ -309,11 +309,15 @@ class FeatureAsyncCase(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(triage.queue.qsize(), 2)
 
     async def test_settings_secrets_are_redacted_persisted_and_validated(self):
-        response = await self.client.patch("/api/settings", json={"opnsense_key": "test-key", "opnsense_secret": "test-secret",
-                                          "webhook_url": "https://notify.invalid/topic", "auth_token": "test-token",
-                                          "dedup_window_seconds": 121})
+        response = await self.client.patch("/api/settings", json={
+            "webhook_url": "https://notify.invalid/topic",
+            "auth_token": "test-token",
+            "maxmind_account_id": "123456",
+            "maxmind_license_key": "mm-secret-key",
+            "dedup_window_seconds": 121,
+        })
         self.assertEqual(response.status_code, 200, response.text)
-        for key in main.SECRET_SETTINGS:
+        for key in main.REDACTED_SETTINGS:
             self.assertEqual(response.json()["settings"][key], "")
             self.assertTrue(response.json()["configured"][key])
         response = await self.client.patch("/api/settings", json={"dedup_window_seconds": 0})
@@ -321,13 +325,49 @@ class FeatureAsyncCase(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.db.config.dedup_window_seconds, 121)
         self.db.close()
         self.db.open()
-        self.assertEqual(self.db.config.opnsense_secret, "test-secret")
+        self.assertEqual(self.db.config.auth_token, "test-token")
+        self.assertEqual(self.db.config.maxmind_license_key, "mm-secret-key")
         self.assertEqual(self.db.config.dedup_window_seconds, 121)
 
-    async def test_changing_alias_with_active_blocks_is_rejected(self):
-        self.db.upsert_block(PUBLIC, "test", "High", main.utc_now_iso(), main.utc_now_iso(), False)
-        response = await self.client.patch("/api/settings", json={"opnsense_alias_name": "different_alias"})
-        self.assertEqual(response.status_code, 409)
+    async def test_firewall_settings_are_rejected_and_legacy_db_rows_ignored(self):
+        for payload in (
+            {"opnsense_url": "https://fw.invalid"},
+            {"opnsense_key": "k"},
+            {"opnsense_alias_name": "different_alias"},
+            {"auto_block_enabled": True},
+            {"block_ttl_hours": 12},
+        ):
+            response = await self.client.patch("/api/settings", json=payload)
+            self.assertEqual(response.status_code, 422, f"Expected 422 for {payload}, got {response.status_code}")
+
+        with self.db._write_lock:
+            self.db._writer.executemany(
+                "INSERT INTO app_settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                [
+                    ("opnsense_url", '"https://legacy.invalid"'),
+                    ("opnsense_key", '"legacy-key"'),
+                    ("opnsense_alias_name", '"legacy_alias"'),
+                    ("auto_block_enabled", "true"),
+                    ("block_ttl_hours", "99"),
+                ],
+            )
+            self.db._writer.commit()
+        self.db.close()
+        self.db.open()
+        for key in ("opnsense_url", "opnsense_key", "opnsense_alias_name", "auto_block_enabled", "block_ttl_hours"):
+            self.assertNotIn(key, main.FeatureSettings.model_fields)
+        orig_fw = main.FIREWALL
+        orig_enabled = main.AUTO_BLOCK_ENABLED
+        orig_ttl = main.AUTO_BLOCK_TTL_HOURS
+        try:
+            self.state.apply_feature_settings()
+            self.assertIs(main.FIREWALL, orig_fw)
+            self.assertEqual(main.AUTO_BLOCK_ENABLED, orig_enabled)
+            self.assertEqual(main.AUTO_BLOCK_TTL_HOURS, orig_ttl)
+        finally:
+            main.FIREWALL = orig_fw
+            main.AUTO_BLOCK_ENABLED = orig_enabled
+            main.AUTO_BLOCK_TTL_HOURS = orig_ttl
 
     async def test_nl_query_uses_allowlisted_filters_and_rejects_sql_and_unbounded_limit(self):
         row = self.db.insert_finding({"app_name": "nextcloud", "ai_severity": "High",
