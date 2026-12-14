@@ -159,6 +159,11 @@ DNS_SERVER = os.getenv("DNS_SERVER", "system").strip()
 GEOIP_CITY_DB = _env_str("GEOIP_CITY_DB", str(Path(DB_PATH).parent / "geoip" / "GeoLite2-City.mmdb"))
 GEOIP_COUNTRY_DB = _env_str("GEOIP_COUNTRY_DB", str(Path(DB_PATH).parent / "GeoLite2-Country.mmdb"))
 GEOIP_ASN_DB = _env_str("GEOIP_ASN_DB", str(Path(DB_PATH).parent / "GeoLite2-ASN.mmdb"))
+HOME_PUBLIC_IP = os.getenv("HOME_PUBLIC_IP", "").strip()
+HOME_LAT = os.getenv("HOME_LAT", "").strip()
+HOME_LON = os.getenv("HOME_LON", "").strip()
+HOME_CITY = os.getenv("HOME_CITY", "").strip()
+HOME_COUNTRY = os.getenv("HOME_COUNTRY", "").strip()
 # Optional MaxMind account: when both are set the GeoLite2 databases above are downloaded and kept up to date.
 MAXMIND_ACCOUNT_ID = os.getenv("MAXMIND_ACCOUNT_ID", "").strip()
 MAXMIND_LICENSE_KEY = os.getenv("MAXMIND_LICENSE_KEY", "").strip()
@@ -2477,6 +2482,45 @@ class Database:
             where.append("id = ?")
             row = self._reader.execute("SELECT * FROM logs WHERE " + " AND ".join(where), (*params, log_id)).fetchone()
         return row_to_log(row) if row else None
+
+    def backfill_geoip(self, batch_limit: int = 5000) -> int:
+        """Populate missing geolocation fields on existing public-IP log rows once GeoIP databases are ready."""
+        if self.geoip is None or not self.geoip.enabled:
+            return 0
+        with self._read_lock:
+            rows = self._reader.execute(
+                "SELECT id, src_ip, country_code, country_name, city, asn_org, src_lat, src_lon "
+                "FROM logs WHERE src_ip IS NOT NULL "
+                "AND (src_lat IS NULL OR src_lon IS NULL OR country_code IS NULL OR asn_org IS NULL) "
+                "ORDER BY id DESC LIMIT ?",
+                (batch_limit,),
+            ).fetchall()
+        updates: list[tuple[Any, ...]] = []
+        for row in rows:
+            src_ip = row["src_ip"]
+            if not is_public_ip(src_ip):
+                continue
+            country, asn = self.geoip.lookup(src_ip)
+            location = (country or {}).get("location") or {}
+            cc = row["country_code"] or (country or {}).get("iso_code")
+            cn = row["country_name"] or (country or {}).get("name")
+            city = row["city"] or (country or {}).get("city")
+            asn_org = row["asn_org"] or (asn or {}).get("org")
+            lat = row["src_lat"] if row["src_lat"] is not None else location.get("latitude")
+            lon = row["src_lon"] if row["src_lon"] is not None else location.get("longitude")
+            if (cc, cn, city, asn_org, lat, lon) != (
+                row["country_code"], row["country_name"], row["city"], row["asn_org"], row["src_lat"], row["src_lon"]
+            ):
+                updates.append((cc, cn, city, asn_org, lat, lon, row["id"]))
+        if not updates:
+            return 0
+        with self._write_lock:
+            self._writer.executemany(
+                "UPDATE logs SET country_code=?, country_name=?, city=?, asn_org=?, src_lat=?, src_lon=? WHERE id=?",
+                updates,
+            )
+            self._writer.commit()
+        return len(updates)
 
     def geo_map(self, hours: int | None, category: str | None, severities: list[str] | None,
                 hide_blocked: bool) -> dict[str, list[dict[str, Any]]]:
@@ -6675,7 +6719,8 @@ class GeoIP:
                            Path(DB_PATH).parent / "GeoLite2-City.mmdb", Path(GEOIP_COUNTRY_DB),
                            folder / "GeoLite2-Country.mmdb", Path(DB_PATH).parent / "GeoLite2-Country.mmdb",
                            Path(path)] if kind == "country"
-                          else [folder / "GeoLite2-ASN.mmdb", Path(path)])
+                          else [Path(GEOIP_ASN_DB), folder / "GeoLite2-ASN.mmdb",
+                                Path(DB_PATH).parent / "GeoLite2-ASN.mmdb", Path(path)])
             path = str(next((p for p in candidates if str(p) and p.is_file()), Path(path)))
             if not path or not Path(path).is_file():
                 log.debug("GeoIP %s database not found at %r", kind, path)
@@ -6705,15 +6750,15 @@ class GeoIP:
                 record = getattr(self.country_reader, self._country_method)(ip)
                 iso = _clean_text(record.country.iso_code or record.registered_country.iso_code)
                 name = _clean_text(record.country.name or record.registered_country.name)
-                if iso or name:
+                city_name = _clean_text(record.city.name) if self._country_method == "city" else None
+                location = record.location if self._country_method == "city" else None
+                lat = location.latitude if location is not None else None
+                lon = location.longitude if location is not None else None
+                if iso or name or city_name or (lat is not None and lon is not None):
                     country = {"iso_code": iso, "name": name}
                     if self._country_method == "city":
-                        country["city"] = _clean_text(record.city.name)
-                        location = record.location
-                        country["location"] = {
-                            "latitude": location.latitude,
-                            "longitude": location.longitude,
-                        }
+                        country["city"] = city_name
+                        country["location"] = {"latitude": lat, "longitude": lon}
             except (AddressNotFoundError, ValueError):
                 pass
             except Exception:  # a database of an unexpected type, or a reader closed during a reload
@@ -6735,6 +6780,100 @@ class GeoIP:
             if reader is not None:
                 with contextlib.suppress(Exception):
                     reader.close()
+
+
+HOME_LOCATION_CACHE_SECONDS = 3600.0
+HOME_IP_ECHO_URLS = ("https://api.ipify.org", "https://checkip.amazonaws.com", "https://ifconfig.me/ip")
+_home_location_cache: tuple[float, dict[str, Any] | None, str] | None = None
+
+
+def invalidate_home_location_cache() -> None:
+    global _home_location_cache
+    _home_location_cache = None
+
+
+def _parse_coord(raw: str, low: float, high: float) -> float | None:
+    if not raw:
+        return None
+    try:
+        val = float(raw)
+    except ValueError:
+        return None
+    return val if val == val and abs(val) != float("inf") and low <= val <= high else None
+
+
+def _resolve_public_ip_location(geoip: GeoIP | None, ip: str, label: str, source: str) -> dict[str, Any] | None:
+    if geoip is None or not geoip.enabled or not is_public_ip(ip):
+        return None
+    country, _ = geoip.lookup(ip)
+    location = (country or {}).get("location") or {}
+    lat, lon = location.get("latitude"), location.get("longitude")
+    if lat is None or lon is None:
+        return None
+    return {
+        "lat": float(lat),
+        "lon": float(lon),
+        "city": (country or {}).get("city") or HOME_CITY or None,
+        "country": (country or {}).get("name") or HOME_COUNTRY or None,
+        "country_code": (country or {}).get("iso_code"),
+        "ip": ip,
+        "label": label,
+        "source": source,
+    }
+
+
+async def get_home_location(geoip: GeoIP | None = None, *, label: str = "Local Network",
+                            config_lat: float = 0.0, config_lon: float = 0.0) -> dict[str, Any] | None:
+    """Resolve the user's home/firewall coordinates with a 1-hour in-memory cache.
+
+    Priority: (a) HOME_LAT/HOME_LON env vars, (b) HOME_PUBLIC_IP via GeoLite2-City,
+    (c) non-zero Settings home coordinates, (d) WAN IP echo lookup via GeoLite2-City.
+    """
+    global _home_location_cache
+    lat_env = _parse_coord(HOME_LAT, -90.0, 90.0)
+    lon_env = _parse_coord(HOME_LON, -180.0, 180.0)
+    if lat_env is not None and lon_env is not None:
+        return {
+            "lat": lat_env, "lon": lon_env,
+            "city": HOME_CITY or None, "country": HOME_COUNTRY or None,
+            "label": label, "source": "env",
+        }
+    cache_key = f"{HOME_PUBLIC_IP}|{config_lat}|{config_lon}|{label}|{bool(geoip and geoip.enabled)}"
+    now = time.monotonic()
+    if (_home_location_cache is not None
+            and _home_location_cache[2] == cache_key
+            and now - _home_location_cache[0] < HOME_LOCATION_CACHE_SECONDS):
+        return _home_location_cache[1]
+
+    resolved: dict[str, Any] | None = None
+    if HOME_PUBLIC_IP and is_public_ip(HOME_PUBLIC_IP):
+        resolved = _resolve_public_ip_location(geoip, HOME_PUBLIC_IP, label, "home_public_ip")
+    elif config_lat != 0.0 or config_lon != 0.0:
+        resolved = {
+            "lat": float(config_lat), "lon": float(config_lon),
+            "city": HOME_CITY or None, "country": HOME_COUNTRY or None,
+            "label": label, "source": "settings",
+        }
+    elif geoip is not None and geoip.enabled:
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(3.0, connect=2.0), follow_redirects=False) as client:
+                for echo_url in HOME_IP_ECHO_URLS:
+                    try:
+                        resp = await client.get(echo_url)
+                        if not resp.is_success:
+                            continue
+                        candidate = resp.text.strip().splitlines()[0].strip()
+                        if is_public_ip(candidate):
+                            resolved = _resolve_public_ip_location(geoip, candidate, label, "wan_echo")
+                            if resolved is not None:
+                                break
+                    except Exception:
+                        continue
+        except Exception:
+            resolved = None
+
+    _home_location_cache = (now, resolved, cache_key)
+    return resolved
 
 
 MAC_VENDOR_CACHE_SIZE = 4_096
@@ -8123,7 +8262,14 @@ class AppState:
             await asyncio.to_thread(MacVendors, MAC_VENDORS_PATH),
         )
         self.db.geoip = self.enricher.geoip
-        if not self.enricher.geoip.enabled and not maxmind_credentials_configured(
+        if self.enricher.geoip.enabled:
+            try:
+                backfilled = await asyncio.to_thread(self.db.backfill_geoip)
+                if backfilled:
+                    log.info("GeoIP backfill updated %d existing log record(s)", backfilled)
+            except Exception:
+                log.exception("GeoIP startup backfill failed")
+        elif not maxmind_credentials_configured(
             self.db.config.maxmind_account_id, self.db.config.maxmind_license_key
         ):
             log.info("GeoIP enrichment disabled (no databases or credentials configured)")
@@ -8243,6 +8389,13 @@ class AppState:
             if result.get("updated"):
                 self.enricher.swap_geoip(await asyncio.to_thread(GeoIP, GEOIP_CITY_DB, GEOIP_ASN_DB))
                 self.db.geoip = self.enricher.geoip
+                invalidate_home_location_cache()
+                try:
+                    backfilled = await asyncio.to_thread(self.db.backfill_geoip)
+                    if backfilled:
+                        log.info("GeoIP backfill updated %d existing log record(s)", backfilled)
+                except Exception:
+                    log.exception("GeoIP post-update backfill failed")
             if result.get("status") != "disabled":
                 self.geoip_last_update = {**result, "at": utc_now_iso()}
             return result
@@ -8684,13 +8837,23 @@ async def api_geo_map(
 ):
     category_value = _parse_category(category)
     severities = _parse_severities(severity)
-    result = await asyncio.to_thread(STATE.db.geo_map, hours, category_value, severities, hide_blocked)
     config = STATE.db.config
+    result, home = await asyncio.gather(
+        asyncio.to_thread(STATE.db.geo_map, hours, category_value, severities, hide_blocked),
+        get_home_location(
+            STATE.enricher.geoip,
+            label=config.home_label,
+            config_lat=config.home_lat,
+            config_lon=config.home_lon,
+        ),
+    )
+    anchor = home if home is not None else {"lat": config.home_lat, "lon": config.home_lon, "label": config.home_label}
     return {
         **result,
         "geoip_available": STATE.enricher.geoip.country_reader is not None,
         "maxmind_configured": maxmind_credentials_configured(config.maxmind_account_id, config.maxmind_license_key),
-        "home_anchor": {"lat": config.home_lat, "lon": config.home_lon, "label": config.home_label},
+        "home": home,
+        "home_anchor": anchor,
     }
 
 

@@ -1816,16 +1816,19 @@ function renderMap() {
   const shapes = topoLines(S.map.topology);
   const countryPaths = shapes.map(shape => '<path class="map-country" d="' + shape.d + '" data-map-country="' + esc(shape.name)
     + '" role="button" tabindex="0" aria-label="Filter by ' + esc(shape.name) + '"><title>Filter by ' + esc(shape.name) + '</title></path>').join('');
-  const home = data.home_anchor || {lat:0, lon:0, label:'Local Network'};
-  const [hx, hy] = mapCoord(home.lon, home.lat);
+  const rawHome = data.home || (data.home_anchor && (Number(data.home_anchor.lat) !== 0 || Number(data.home_anchor.lon) !== 0) ? data.home_anchor : null);
+  const hasHome = !!(rawHome && Number.isFinite(Number(rawHome.lat)) && Number.isFinite(Number(rawHome.lon)));
+  const home = hasHome ? rawHome : null;
+  const homeLabel = home ? [home.label || 'Local Network', [home.city, home.country].filter(Boolean).join(', ')].filter(Boolean).join(' \u00b7 ') : 'Local Network';
+  const [hx, hy] = home ? mapCoord(home.lon, home.lat) : [500, 250];
   const origins = (data.origins || []).filter(o => Number.isFinite(Number(o.src_lat)) && Number.isFinite(Number(o.src_lon)));
-  const arcs = S.map.arcs ? origins.map(origin => {
+  const arcs = (S.map.arcs && home) ? origins.map(origin => {
     const [x,y] = mapCoord(origin.src_lon, origin.src_lat);
     const cx = (x + hx) / 2;
     const cy = Math.min(y,hy) - Math.min(95, Math.abs(x-hx) * .16 + 24);
     const crit = ['Critical','High'].includes(origin.max_severity) && !origin.is_blocked;
     return '<path class="map-flow' + (crit ? ' map-flow-crit' : '') + '" d="M' + x.toFixed(1) + ',' + y.toFixed(1) + ' Q' + cx.toFixed(1) + ',' + cy.toFixed(1)
-      + ' ' + hx.toFixed(1) + ',' + hy.toFixed(1) + '"><title>' + esc(origin.src_ip + ' to ' + home.label + ' (' + origin.event_count + ' events)') + '</title></path>';
+      + ' ' + hx.toFixed(1) + ',' + hy.toFixed(1) + '"><title>' + esc(origin.src_ip + ' to ' + homeLabel + ' (' + origin.event_count + ' events)') + '</title></path>';
   }).join('') : '';
   const nodes = origins.map(origin => {
     const [x,y] = mapCoord(origin.src_lon, origin.src_lat);
@@ -1841,7 +1844,7 @@ function renderMap() {
   }).join('');
   svg.innerHTML = '<g id="map-layer" transform="translate(' + S.map.x + ' ' + S.map.y + ') translate(500 250) scale('
     + S.map.scale + ') translate(-500 -250)">' + mapGridSVG() + countryPaths + arcs
-    + mapHubSVG(hx, hy, home.label)
+    + (home ? mapHubSVG(hx, hy, homeLabel) : '')
     + nodes + '</g>';
   const destinations = new Map();
   for (const flow of data.flows || []) {
