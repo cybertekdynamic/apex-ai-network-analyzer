@@ -1188,8 +1188,10 @@ class EnvironmentConfigTest(unittest.TestCase):
 class PackagingTest(unittest.TestCase):
     """Release packaging must separate safe image defaults from runtime credentials."""
 
-    NAMES = (
+    LEGACY_NAMES = (
         "OPNSENSE_URL", "OPNSENSE_API_KEY", "OPNSENSE_API_SECRET", "OPNSENSE_BLOCK_ALIAS", "OPNSENSE_VERIFY_SSL",
+    )
+    NAMES = (
         "AUTO_BLOCK_ENABLED", "AUTO_BLOCK_MIN_SEVERITY", "AUTO_BLOCK_TTL_HOURS", "AUTO_BLOCK_WHITELIST",
         "FIREWALL_PROVIDER", "FIREWALL_URL", "FIREWALL_API_KEY", "FIREWALL_API_SECRET", "FIREWALL_BLOCK_TARGET",
         "FIREWALL_VERIFY_SSL", "UNIFI_SITE", "WEBHOOK_UNBLOCK_URL", "SYSLOG_SOURCE_MAP",
@@ -1199,7 +1201,7 @@ class PackagingTest(unittest.TestCase):
 
     def test_main_reads_every_documented_variable(self):
         source = (ROOT / "main.py").read_text(encoding="utf-8")
-        for name in self.NAMES:
+        for name in self.NAMES + self.LEGACY_NAMES:
             with self.subTest(name=name):
                 self.assertRegex(source, rf'(?:getenv|_env_str|_env_int|_env_bool)\(\s*"{name}"')
 
@@ -1218,10 +1220,11 @@ class PackagingTest(unittest.TestCase):
         self.assertEqual(declarations, expected)
         self.assertRegex(text, r"(?m)^USER 99:100$")
 
-    def test_unraid_template_lists_every_variable_and_masks_credentials_and_webhook_urls(self):
+    def test_unraid_template_lists_shared_firewall_fields_and_masks_credentials_and_webhook_urls(self):
         configs = {c.get("Target"): c for c in
                    ET.parse(ROOT / "unraid" / "apex-ai-network-analyzer.xml").getroot().iter("Config")}
-        masked = {"OPNSENSE_API_KEY", "OPNSENSE_API_SECRET", "FIREWALL_API_KEY", "FIREWALL_API_SECRET",
+        self.assertTrue(configs.keys().isdisjoint(self.LEGACY_NAMES))
+        masked = {"FIREWALL_API_KEY", "FIREWALL_API_SECRET",
                   "FIREWALL_URL", "WEBHOOK_UNBLOCK_URL", "MAXMIND_ACCOUNT_ID", "MAXMIND_LICENSE_KEY"}
         for name in self.NAMES:
             with self.subTest(name=name):
@@ -1232,7 +1235,8 @@ class PackagingTest(unittest.TestCase):
                 if name in masked:
                     self.assertFalse((config.text or "").strip())
                     self.assertFalse(config.get("Default"))
-        self.assertEqual(configs["OPNSENSE_BLOCK_ALIAS"].text, "apex_blocked_ips")
+        for name in ("FIREWALL_BLOCK_TARGET", "FIREWALL_VERIFY_SSL"):
+            self.assertFalse(configs[name].text or configs[name].get("Default"))  # allow legacy values on upgrade
         self.assertEqual(configs["AUTO_BLOCK_TTL_HOURS"].text, "24")
 
 

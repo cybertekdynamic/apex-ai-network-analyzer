@@ -330,26 +330,25 @@ The source map is a fallback when the application/message does not identify a ca
 
 Alternatively, place City/Country and ASN databases under `/app/data/geoip/`. Database paths explicitly configured in environment take precedence when present. GeoIP files are optional and are not bundled in the container.
 
-### Firewall compatibility variables
+### Firewall provider settings
 
-These are retained to support deployments that configure a firewall provider through environment variables. New deployments should configure OPNsense in **Settings & Rules** and keep secrets out of committed Compose files.
+The Unraid template uses one set of `FIREWALL_*` fields for all providers. For OPNsense you can also configure the connection in **Settings & Rules**. Keep secrets out of committed Compose files.
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `FIREWALL_PROVIDER` | `opnsense` | Firewall integration type selected at startup; changing this can affect existing provider integrations. |
-| `OPNSENSE_URL` | empty | OPNsense origin, such as `https://192.0.2.1`; do not include a path or embedded credentials. |
-| `OPNSENSE_API_KEY`, `OPNSENSE_API_SECRET` | empty | OPNsense API credentials. |
-| `OPNSENSE_BLOCK_ALIAS` | `apex_blocked_ips` | OPNsense alias name for new installations. Preserve your existing alias when upgrading. |
-| `OPNSENSE_VERIFY_SSL` | `false` | Verify OPNsense TLS certificate; enable with a trusted certificate. |
+| `FIREWALL_PROVIDER` | `opnsense` | Select `opnsense`, `pfsense`, `unifi`, or `webhook`. Unblock active entries before switching providers. |
+| `FIREWALL_URL` | empty | Firewall base URL, or the full block URL for a webhook. Do not embed credentials in the URL's authority. |
+| `FIREWALL_API_KEY`, `FIREWALL_API_SECRET` | empty | Credentials for the selected provider. UniFi uses only the key. |
+| `FIREWALL_BLOCK_TARGET` | `apex_blocked_ips` | Existing OPNsense/pfSense alias, UniFi group name or ID, or webhook target label. |
+| `FIREWALL_VERIFY_SSL` | `false` | Verify the provider's TLS certificate; enable with a trusted certificate. |
 | `AUTO_BLOCK_ENABLED` | `false` | Auto-block switch. Remains off until deliberately enabled. |
 | `AUTO_BLOCK_MIN_SEVERITY` | `Critical` | Initial threshold: `Critical` or `High`. |
 | `AUTO_BLOCK_TTL_HOURS` | `24` | Initial block time-to-live, from 1 hour to 1 year. |
 | `AUTO_BLOCK_WHITELIST` | empty | Additional comma-separated IP/CIDR exclusions. Built-in safety ranges cannot be overridden. |
-| `FIREWALL_URL`, `FIREWALL_API_KEY`, `FIREWALL_API_SECRET`, `FIREWALL_BLOCK_TARGET`, `FIREWALL_VERIFY_SSL` | provider-dependent | Generic legacy provider settings; only use for a supported configured provider. |
 | `UNIFI_SITE` | `default` | Site name for the relevant UniFi integration. |
 | `WEBHOOK_UNBLOCK_URL` | empty | Unblock callback URL for the webhook firewall provider. |
 
-Some environment values seed missing SQLite settings, rather than overriding saved settings every restart. Confirm effective values in the UI/status endpoints after changing deployment variables.
+Older templates may still show `OPNSENSE_*` connection fields. Each is a fallback for its blank `FIREWALL_*` counterpart, including when a different provider is selected. See the [upgrade guide](./UPGRADE.md#before-rebuilding) before removing them. For OPNsense, environment values seed missing SQLite settings; they do not override saved dashboard settings.
 
 ### Settings & Rules values
 

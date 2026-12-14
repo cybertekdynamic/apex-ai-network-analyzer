@@ -9,6 +9,10 @@ For complete installation, configuration, dashboard, API, safety, and troublesho
 3. Pull the published image with `docker compose pull`, then run `docker compose up -d`. For a source build, see [README.md](./README.md). Run one worker, as before.
 4. Open **Settings & Rules**. Review retention, the container's `TZ`, integrations, and monitoring before enabling automated actions. The dashboard has administrative capabilities; keep it on a trusted management network or behind an authenticated reverse proxy.
 
+**Existing Unraid firewall settings:** The current template publishes only the shared `FIREWALL_*` fields. A saved user template can still contain the five `OPNSENSE_*` fields, and the application still reads them. If keeping the same firewall, migrate any values you rely on before removing the old fields: `OPNSENSE_URL`, `OPNSENSE_API_KEY`, `OPNSENSE_API_SECRET`, and `OPNSENSE_VERIFY_SSL` map to the same suffix under `FIREWALL_`; `OPNSENSE_BLOCK_ALIAS` maps to `FIREWALL_BLOCK_TARGET`. Saved OPNsense dashboard settings still take precedence.
+
+If switching providers, disable auto-block and unblock active entries on the old firewall first. Set the new provider's own connection details and remove stale legacy values in the same container edit: a blank shared field can otherwise inherit an old endpoint or secret. Test the new connection before enabling blocking.
+
 No new service or mandatory dependency was added. The existing optional `geoip2` dependency supplies offline enrichment. No real firewall or notification endpoint is contacted by the regression tests.
 
 ## Public-release defaults

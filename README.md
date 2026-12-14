@@ -25,7 +25,7 @@ Once this repository has been published and accepted into Community Applications
 2. Keep the Web UI mapping at `18420/tcp` and syslog at `15514/udp`, or change only the host-side ports.
 3. Keep AppData at `/mnt/user/appdata/apex-ai-network-analyzer`, mapped to `/app/data`.
 4. Enter the full URL of your Ollama server in `OLLAMA_URL`, including the scheme and port (normally `11434`). This required field starts blank; use an address reachable from the analyzer container.
-5. Keep the model tag identical to the model installed in Ollama. Credentials for MaxMind and OPNsense are optional and initially blank.
+5. Keep the model tag identical to the model installed in Ollama. MaxMind and firewall credentials are optional. For firewall response, open the advanced settings, select `FIREWALL_PROVIDER`, and fill in the shared `FIREWALL_*` fields for that provider only.
 6. Apply the template and open **WebUI**. Confirm listener readiness and Ollama connectivity.
 
 The [CA template](./unraid/apex-ai-network-analyzer.xml) and [512px icon](./unraid/icon.png) are included. Creating these files does **not** automatically publish a CA listing.
