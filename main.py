@@ -1307,6 +1307,18 @@ def extract_macs(*texts: Any, limit: int = MAC_MAX_PER_LOG) -> list[str]:
     return found
 
 
+_LOG_ID_SEARCH_RE = re.compile(r"^(?:#|id\s*:\s*)(\d+)$", re.I)
+
+
+def search_log_id(text: str) -> int | None:
+    """The integer log ID of a '#123' or 'id:123' search."""
+    match = _LOG_ID_SEARCH_RE.match(text.strip())
+    if not match:
+        return None
+    val = int(match.group(1))
+    return val if val > 0 else None
+
+
 def search_port(text: str) -> int | None:
     """The port of a 'port:443' (also dpt= / dst_port:) search, which matches the destination port only."""
     match = _PORT_SEARCH_RE.match(text.strip())
@@ -2712,11 +2724,15 @@ class Database:
             where.append("triaged IN (1, 2)")
         if flt.finding_status in FINDING_STATUS_SQL:
             where.append(FINDING_STATUS_SQL[flt.finding_status])
-        if flt.q or flt.network:
+        log_id = search_log_id(flt.q) if flt.q else None
+        if (flt.q and log_id is None) or flt.network:
             newest = conn.execute("SELECT COALESCE(MAX(id), 0) FROM logs").fetchone()[0]
             where.append("id > ?")
             params.append(newest - SEARCH_WINDOW_ROWS)
-        if flt.q:
+        if log_id is not None:
+            where.append("id = ?")
+            params.append(log_id)
+        elif flt.q:
             ip = search_ip(flt.q)
             port = None if ip else search_port(flt.q)
             mac = None if ip or port is not None else normalize_mac(flt.q)

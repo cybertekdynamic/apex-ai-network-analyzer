@@ -350,7 +350,7 @@ test('GUI markup and dynamic labels use Firewall instead of OPNsense', () => {
   assert.match(nodes.get('#kpi-blocked-sub').title, /Firewall$/);
 });
 
-test('jumpToLog from chat pauses auto-refresh and huntLogs shows waiting state while Ollama runs', async () => {
+test('jumpToLog filters feed to #ID without pausing auto-refresh and huntLogs shows waiting state while Ollama runs', async () => {
   let resolveNlQuery;
   const { ui, nodes } = dashboard(async (url) => {
     if (url === '/api/logs/nl-query') {
@@ -359,10 +359,16 @@ test('jumpToLog from chat pauses auto-refresh and huntLogs shows waiting state w
     return {};
   });
   nodes.get('#sel-refresh').value = '2';
-  ui.S.logs = [{ id: 42, received_at: '2026-05-23T16:17:48', summary_raw: 'Test event' }];
-  await ui.jumpToLog(42, { pauseRefresh: true });
-  assert.equal(nodes.get('#sel-refresh').value, '0');
-  assert.equal(nodes.get('#live').dataset.state, 'paused');
+  ui.S.logs = [
+    { id: 42, received_at: '2026-05-23T16:17:48', summary_raw: 'Test event' },
+    { id: 43, received_at: '2026-05-23T16:18:00', summary_raw: 'Other event' },
+  ];
+  await ui.jumpToLog(42);
+  assert.equal(nodes.get('#sel-refresh').value, '2');
+  assert.equal(ui.S.filters.q, '#42');
+  assert.equal(nodes.get('#inp-search').value, '#42');
+  assert.equal(ui.S.logs.length, 1);
+  assert.equal(ui.S.logs[0].id, 42);
   assert.ok(ui.S.expanded.has(42));
 
   const submitBtn = { disabled: false, innerHTML: 'Search with Ollama' };

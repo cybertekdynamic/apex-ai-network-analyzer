@@ -1159,7 +1159,7 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
           <div class="search">
             <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
             <input class="field" id="inp-search" type="search" maxlength="200" autocomplete="off" spellcheck="false"
-                   placeholder="Search IPs, MACs, port:443, signatures, hosts..." aria-label="Search logs">
+                   placeholder="Search IPs, MACs, port:443, #ID, signatures..." aria-label="Search logs">
           </div>
           <div class="search">
             <svg class="ico" aria-hidden="true"><use href="#i-net"/></svg>
@@ -2983,26 +2983,22 @@ function renderTelemetry() {
   }
 }
 
-async function jumpToLog(id, opts = {}) {
+async function jumpToLog(id) {
   let log = S.logs.find(row => Number(row.id) === id);
   if (!log) {
     try { log = await api('/api/logs/' + id); }
     catch (err) { toast('Could not load log #' + id + ': ' + err.message, 'err'); return; }
   }
-  if (opts.pauseRefresh && refreshDelay() > 0) {
-    refreshSelect.value = '0';
-    schedule();
-    renderLive();
-    toast('Auto-refresh paused while inspecting event #' + id + '. Re-enable Auto-refresh to resume.', 'info');
-  }
   setView('feed');
   S.grouped = false;
   S.filters.status = 'all';
   S.filters.scope = 'all';
-  S.filters.q = '';
+  S.filters.q = '#' + id;
   S.countryFilter = '';
-  S.logs = [log, ...S.logs.filter(row => Number(row.id) !== id)].slice(0, MAX_FEED_ROWS);
+  S.logs = [log];
   S.expanded.add(id);
+  $('#inp-search').value = S.filters.q;
+  syncControls();
   renderFeed();
   requestAnimationFrame(() => {
     const card = $('#feed-list [data-id="' + id + '"]');
@@ -5439,7 +5435,7 @@ function onClick(ev) {
         .then(data => { toast('Resolved ' + fmtNum(data.resolved) + ' auto-blocked finding(s).','ok'); reloadFeed(); refreshStats(); })
         .catch(err => toast('Could not resolve auto-blocked findings: ' + err.message,'err'));
       break;
-    case 'jump-log': jumpToLog(Number(el.dataset.id), { pauseRefresh: Boolean(el.closest && el.closest('#chat-body')) }); break;
+    case 'jump-log': jumpToLog(Number(el.dataset.id)); break;
     case 'chat-action': chatAction(el.dataset.action); break;
     case 'assets-refresh': loadAssets(); break;
     case 'asset-ack': ackAsset(el.dataset.mac); break;
