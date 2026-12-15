@@ -9,25 +9,31 @@ const markup = template.split('<script nonce=')[0];
 const source = template.match(/<script nonce="[^"]*">([\s\S]*?)<\/script>/)[1];
 const topology = JSON.parse(readFileSync(path.join(__dirname, '..', 'static', 'countries-110m.json'), 'utf8'));
 
-function dashboard() {
+function dashboard(apiOverride) {
   const nodes = new Map();
   const panels = [];
   const navigation = [];
   const trends = [];
-  const document = { activeElement: null };
+  const document = { activeElement: null, createElement: () => element(), createDocumentFragment: () => element() };
   function element(attributes = '') {
     const attrs = new Map(Array.from(attributes.matchAll(/([\w-]+)="([^"]*)"/g), match => [match[1], match[2]]));
     return {
       dataset: Object.fromEntries(Array.from(attrs).filter(([key]) => key.startsWith('data-'))
         .map(([key, value]) => [key.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase()), value])),
       hidden: /\bhidden(?:\s|$)/.test(attributes),
-      innerHTML: '', textContent: '', title: '', value: '2', open: false,
+      innerHTML: '', textContent: '', title: '', value: '2', open: false, children: [], firstChild: null,
       setAttribute: (key, value) => attrs.set(key, value),
       removeAttribute: key => attrs.delete(key),
       getAttribute: key => attrs.get(key),
       classList: { toggle() {}, add() {}, remove() {} },
       contains: () => false,
+      querySelector: () => element(),
       querySelectorAll: () => [],
+      replaceChildren() {},
+      append() {},
+      appendChild() {},
+      insertBefore() {},
+      remove() {},
       scrollIntoView() {},
       focus() { document.activeElement = this; },
     };
@@ -57,11 +63,11 @@ function dashboard() {
   }[selector] || []);
   const location = { pathname: '/', search: '?test=1', hash: '' };
   const context = vm.createContext({
-    document, location, console, URLSearchParams,
+    document, location, console, URLSearchParams, apiOverride,
     history: { replaceState: (_state, _title, url) => { location.hash = new URL(url, 'http://test').hash; } },
     window: { matchMedia: () => ({ matches: true }) },
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-    setInterval: () => 1, clearInterval() {}, setTimeout: () => 1, clearTimeout() {},
+    setInterval: () => 1, clearInterval() {}, setTimeout: () => 1, clearTimeout() {}, requestAnimationFrame: () => 1,
   });
   // Exercise the shipped handlers without starting timers or making network requests.
   const expose = `
@@ -71,8 +77,8 @@ function dashboard() {
     resetFeed = () => {};
     syncControls = () => {};
     poll = async () => {};
-    api = async () => ({groups: []});
-    globalThis.ui = {S, BOOT, setView, currentView, pivotIp, setCountryFilter,
+    api = async (...args) => (apiOverride ? apiOverride(...args) : {groups: []});
+    globalThis.ui = {S, BOOT, setView, currentView, pivotIp, setCountryFilter, jumpToLog, huntLogs,
       renderTelemetry, refreshLogs, renderMap, topoLines, zoomMap, sparklineHTML, renderSparklines, renderKpis, renderFwBox, renderCatTabs};
   `;
   vm.runInContext(source.replace('{{ boot|tojson }}', JSON.stringify({
@@ -342,4 +348,34 @@ test('GUI markup and dynamic labels use Firewall instead of OPNsense', () => {
   ui.BOOT.firewall_configured = true;
   ui.renderFwBox();
   assert.match(nodes.get('#kpi-blocked-sub').title, /Firewall$/);
+});
+
+test('jumpToLog from chat pauses auto-refresh and huntLogs shows waiting state while Ollama runs', async () => {
+  let resolveNlQuery;
+  const { ui, nodes } = dashboard(async (url) => {
+    if (url === '/api/logs/nl-query') {
+      return await new Promise((resolve) => { resolveNlQuery = resolve; });
+    }
+    return {};
+  });
+  nodes.get('#sel-refresh').value = '2';
+  ui.S.logs = [{ id: 42, received_at: '2026-05-23T16:17:48', summary_raw: 'Test event' }];
+  await ui.jumpToLog(42, { pauseRefresh: true });
+  assert.equal(nodes.get('#sel-refresh').value, '0');
+  assert.equal(nodes.get('#live').dataset.state, 'paused');
+  assert.ok(ui.S.expanded.has(42));
+
+  const submitBtn = { disabled: false, innerHTML: 'Search with Ollama' };
+  nodes.get('#hunt-question').value = 'show ssh scans';
+  const huntPromise = ui.huntLogs({ preventDefault() {}, submitter: submitBtn });
+  assert.equal(submitBtn.disabled, true);
+  assert.match(submitBtn.innerHTML, /Searching\.\.\./);
+  assert.match(nodes.get('#hunt-status').textContent, /Searching logs with Ollama/);
+  assert.match(nodes.get('#hunt-results').innerHTML, /Waiting for Ollama/);
+
+  resolveNlQuery({ summary: '1 matching alert', limit_reached: false, filters: { q: 'ssh' }, alerts: [] });
+  await huntPromise;
+  assert.equal(submitBtn.disabled, false);
+  assert.equal(submitBtn.innerHTML, 'Search with Ollama');
+  assert.equal(nodes.get('#hunt-status').textContent, '1 matching alert');
 });

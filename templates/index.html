@@ -534,6 +534,8 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
 .hunt input{flex:1;min-width:180px}
 .hunt-results{display:grid;gap:8px;max-height:520px;overflow:auto}
 .hunt-results pre,.insight-body pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.hunt-loading{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);color:var(--tx);font-size:13px}
+.hunt-loading .sub{margin:0}
 .insight-body{display:grid;gap:12px}
 .block-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .block-list:empty{display:none}
@@ -2981,11 +2983,17 @@ function renderTelemetry() {
   }
 }
 
-async function jumpToLog(id) {
+async function jumpToLog(id, opts = {}) {
   let log = S.logs.find(row => Number(row.id) === id);
   if (!log) {
     try { log = await api('/api/logs/' + id); }
     catch (err) { toast('Could not load log #' + id + ': ' + err.message, 'err'); return; }
+  }
+  if (opts.pauseRefresh && refreshDelay() > 0) {
+    refreshSelect.value = '0';
+    schedule();
+    renderLive();
+    toast('Auto-refresh paused while inspecting event #' + id + '. Re-enable Auto-refresh to resume.', 'info');
   }
   setView('feed');
   S.grouped = false;
@@ -5249,21 +5257,44 @@ function handleFeatureButton(button) {
 }
 async function huntLogs(ev) {
   ev.preventDefault();
-  const button = ev.submitter;
-  button.disabled = true;
-  $('#hunt-status').textContent = 'Creating filters and searching local logs...';
-  $('#hunt-results').replaceChildren();
+  const button = ev.submitter || $('#hunt-form button[type="submit"]');
+  const originalLabel = button ? button.innerHTML : 'Search with Ollama';
+  const startedAt = Date.now();
+  const statusEl = $('#hunt-status');
+  const resultsEl = $('#hunt-results');
+  const updateWaitStatus = () => {
+    const secs = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+    statusEl.textContent = 'Searching logs with Ollama... (' + secs + 's) — this may take a minute or two depending on model speed.';
+  };
+  if (button) {
+    button.disabled = true;
+    button.innerHTML = icon('refresh', 'spin') + 'Searching...';
+  }
+  updateWaitStatus();
+  resultsEl.innerHTML = '<div class="hunt-loading" role="status" aria-live="polite">'
+    + icon('refresh', 'spin')
+    + '<div><strong>Waiting for Ollama...</strong><p class="sub">Generating validated log filters and querying local logs.</p></div></div>';
+  const waitTimer = setInterval(updateWaitStatus, 1000);
   try {
     const result = await api('/api/logs/nl-query', {method:'POST',body:{question:$('#hunt-question').value}});
-    $('#hunt-status').textContent = result.summary + (result.limit_reached ? ' Result limit reached; narrow the question.' : '');
-    $('#hunt-results').innerHTML = '<details><summary>Applied filters</summary><pre>' + esc(JSON.stringify(result.filters,null,2))
+    statusEl.textContent = result.summary + (result.limit_reached ? ' Result limit reached; narrow the question.' : '');
+    resultsEl.innerHTML = '<details><summary>Applied filters</summary><pre>' + esc(JSON.stringify(result.filters,null,2))
       + '</pre></details><p class="sub">' + result.alerts.length + ' matching grouped alerts</p>'
       + result.alerts.map(r=>'<details class="rule-item"><summary>#' + r.id + ' \u00b7 ' + esc(r.ai_severity || 'Untriaged')
         + ' \u00b7 ' + esc(r.source_host || '') + ' \u00b7 ' + esc(r.summary_raw) + '</summary><p class="sub">'
         + esc(r.first_seen) + ' / ' + esc(r.last_seen) + ' \u00b7 &times;' + Number(r.occurrence_count) + '</p>'
         + '<p>' + esc(r.ai_diagnosis || '') + '</p><pre>' + esc(r.raw_message) + '</pre></details>').join('');
-  } catch (err) { $('#hunt-status').textContent = err.message; }
-  finally { button.disabled = false; }
+  } catch (err) {
+    statusEl.textContent = err.message;
+    resultsEl.replaceChildren();
+  }
+  finally {
+    clearInterval(waitTimer);
+    if (button) {
+      button.disabled = false;
+      button.innerHTML = originalLabel;
+    }
+  }
 }
 async function showInsights(kind, id) {
   const dialog = $('#insights-dlg');
@@ -5408,7 +5439,7 @@ function onClick(ev) {
         .then(data => { toast('Resolved ' + fmtNum(data.resolved) + ' auto-blocked finding(s).','ok'); reloadFeed(); refreshStats(); })
         .catch(err => toast('Could not resolve auto-blocked findings: ' + err.message,'err'));
       break;
-    case 'jump-log': jumpToLog(Number(el.dataset.id)); break;
+    case 'jump-log': jumpToLog(Number(el.dataset.id), { pauseRefresh: Boolean(el.closest && el.closest('#chat-body')) }); break;
     case 'chat-action': chatAction(el.dataset.action); break;
     case 'assets-refresh': loadAssets(); break;
     case 'asset-ack': ackAsset(el.dataset.mac); break;
