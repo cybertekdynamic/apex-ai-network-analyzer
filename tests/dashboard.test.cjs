@@ -78,8 +78,8 @@ function dashboard(apiOverride) {
     syncControls = () => {};
     poll = async () => {};
     api = async (...args) => (apiOverride ? apiOverride(...args) : {groups: []});
-    globalThis.ui = {S, BOOT, setView, currentView, pivotIp, setCountryFilter, jumpToLog, huntLogs,
-      renderTelemetry, refreshLogs, renderMap, topoLines, zoomMap, sparklineHTML, renderSparklines, renderKpis, renderFwBox, renderCatTabs};
+    globalThis.ui = {S, BOOT, RULES, setView, currentView, pivotIp, setCountryFilter, jumpToLog, resumeRefresh, huntLogs, renderAuthPill,
+      renderTelemetry, refreshLogs, renderMap, topoLines, zoomMap, sparklineHTML, renderSparklines, renderKpis, renderFwBox, renderCatTabs, renderRules};
   `;
   vm.runInContext(source.replace('{{ boot|tojson }}', JSON.stringify({
     firewall_configured: false, firewall_provider_label: 'OPNsense', block_ttl_hours: 24,
@@ -350,7 +350,7 @@ test('GUI markup and dynamic labels use Firewall instead of OPNsense', () => {
   assert.match(nodes.get('#kpi-blocked-sub').title, /Firewall$/);
 });
 
-test('jumpToLog filters feed to #ID without pausing auto-refresh and huntLogs shows waiting state while Ollama runs', async () => {
+test('jumpToLog from chat pauses auto-refresh with visible resume banner and huntLogs shows waiting state', async () => {
   let resolveNlQuery;
   const { ui, nodes } = dashboard(async (url) => {
     if (url === '/api/logs/nl-query') {
@@ -360,16 +360,20 @@ test('jumpToLog filters feed to #ID without pausing auto-refresh and huntLogs sh
   });
   nodes.get('#sel-refresh').value = '2';
   ui.S.logs = [
-    { id: 42, received_at: '2026-05-23T16:17:48', summary_raw: 'Test event' },
     { id: 43, received_at: '2026-05-23T16:18:00', summary_raw: 'Other event' },
+    { id: 42, received_at: '2026-05-23T16:17:48', summary_raw: 'Test event' },
   ];
-  await ui.jumpToLog(42);
-  assert.equal(nodes.get('#sel-refresh').value, '2');
-  assert.equal(ui.S.filters.q, '#42');
-  assert.equal(nodes.get('#inp-search').value, '#42');
-  assert.equal(ui.S.logs.length, 1);
+  await ui.jumpToLog(42, { pauseRefresh: true });
+  assert.equal(nodes.get('#sel-refresh').value, '0');
+  assert.equal(nodes.get('#live').dataset.state, 'paused');
+  assert.equal(nodes.get('#refresh-paused-banner').hidden, false);
+  assert.match(nodes.get('#refresh-paused-text').textContent, /paused.*#42/i);
   assert.equal(ui.S.logs[0].id, 42);
   assert.ok(ui.S.expanded.has(42));
+
+  ui.resumeRefresh();
+  assert.equal(nodes.get('#sel-refresh').value, '2');
+  assert.equal(nodes.get('#refresh-paused-banner').hidden, true);
 
   const submitBtn = { disabled: false, innerHTML: 'Search with Ollama' };
   nodes.get('#hunt-question').value = 'show ssh scans';
@@ -384,4 +388,46 @@ test('jumpToLog filters feed to #ID without pausing auto-refresh and huntLogs sh
   assert.equal(submitBtn.disabled, false);
   assert.equal(submitBtn.innerHTML, 'Search with Ollama');
   assert.equal(nodes.get('#hunt-status').textContent, '1 matching alert');
+});
+
+test('firewall rules filter/sort by IP, MAC, and #eventID and settings tabs render descriptions and field hints', () => {
+  const { ui, nodes } = dashboard();
+  ui.BOOT.firewall_configured = true;
+  ui.S.blocks.loaded = true;
+  ui.S.blocks.list = [
+    { ip: '10.0.0.20', reason: 'SSH scan #105 MAC aa:bb:cc:dd:ee:ff', severity: 'High', blocked_at: '2026-05-23T12:00:00Z' },
+    { ip: '10.0.0.2', reason: 'Port sweep #88', severity: 'Critical', blocked_at: '2026-05-23T12:05:00Z' },
+  ];
+  ui.S.blocks.sort = 'ip_asc';
+  ui.renderFwBox();
+  const sortedHtml = nodes.get('#fw-active-list').innerHTML;
+  assert.ok(sortedHtml.indexOf('10.0.0.2') < sortedHtml.indexOf('10.0.0.20'));
+
+  ui.S.blocks.q = '#105';
+  ui.renderFwBox();
+  assert.match(nodes.get('#fw-active-list').innerHTML, /10\.0\.0\.20/);
+  assert.doesNotMatch(nodes.get('#fw-active-list').innerHTML, /10\.0\.0\.2"/);
+
+  ui.S.blocks.q = 'aa-bb-cc-dd-ee-ff';
+  ui.renderFwBox();
+  assert.match(nodes.get('#fw-active-list').innerHTML, /10\.0\.0\.20/);
+
+  for (const tab of ['mutes', 'labels', 'inventory', 'integrations', 'operations', 'users']) {
+    ui.RULES.tab = tab;
+    ui.renderRules();
+    const html = nodes.get('#settings-body').innerHTML;
+    assert.match(html, /class="settings-tab-desc"/);
+    if (tab !== 'users') assert.match(html, /class="field-hint"/);
+  }
+
+  ui.BOOT.auth = { auth_enabled: true, auth_mode: 'local', okta_enabled: false, user: { id: 1, username: 'admin', role: 'admin', auth_provider: 'local' } };
+  ui.renderAuthPill();
+  assert.equal(nodes.get('#auth-user-pill').hidden, false);
+  assert.equal(nodes.get('#auth-user-name').textContent, 'admin (admin)');
+  ui.RULES.tab = 'users';
+  ui.RULES.users = [{ id: 1, username: 'admin', auth_provider: 'local', role: 'admin', is_active: true, created_at: '2026-05-23T00:00:00Z' }];
+  ui.renderRules();
+  assert.match(nodes.get('#settings-body').innerHTML, /Change Your Password/);
+  assert.match(nodes.get('#settings-body').innerHTML, /Create Local User/);
+  assert.match(nodes.get('#settings-body').innerHTML, /class="field-hint"/);
 });

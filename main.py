@@ -7,9 +7,11 @@ Ollama analysis, served through a FastAPI REST API and a single-page SOC dashboa
 from __future__ import annotations
 
 import asyncio
+import base64
 import contextlib
 import functools
 import hashlib
+import hmac
 import io
 import ipaddress
 import itertools
@@ -31,12 +33,12 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, AsyncIterator, Callable, Literal, get_args
-from urllib.parse import quote, urlsplit
+from urllib.parse import parse_qs, quote, urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
 import httpx
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from jinja2 import TemplateNotFound
@@ -61,6 +63,17 @@ try:
     from mac_vendor_lookup import BaseMacLookup, MacLookup
 except Exception:  # pragma: no cover - missing or broken mac-vendor-lookup install
     BaseMacLookup = MacLookup = None
+try:
+    from argon2 import PasswordHasher as _Argon2Hasher
+    from argon2.exceptions import VerifyMismatchError as _Argon2Mismatch
+except Exception:  # pragma: no cover - optional argon2-cffi install
+    _Argon2Hasher = _Argon2Mismatch = None
+try:
+    from cryptography.hazmat.primitives import hashes as _crypto_hashes
+    from cryptography.hazmat.primitives.asymmetric import ec as _crypto_ec, padding as _crypto_padding, rsa as _crypto_rsa
+    from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature as _encode_dss_sig
+except Exception:  # pragma: no cover - optional cryptography install
+    _crypto_hashes = _crypto_ec = _crypto_padding = _crypto_rsa = _encode_dss_sig = None
 
 APP_TITLE = "Apex AI Network Analyzer"
 APP_VERSION = "1.0.0"
@@ -1784,6 +1797,17 @@ CREATE TABLE IF NOT EXISTS daily_digests (
     id INTEGER PRIMARY KEY, created_at TEXT NOT NULL, stats TEXT NOT NULL, summary TEXT NOT NULL,
     ai_summary INTEGER NOT NULL, pushed INTEGER NOT NULL DEFAULT 0, error TEXT
 );
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY,
+    username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    email TEXT,
+    password_hash TEXT,
+    auth_provider TEXT NOT NULL DEFAULT 'local' CHECK (auth_provider IN ('local', 'okta')),
+    role TEXT NOT NULL DEFAULT 'viewer' CHECK (role IN ('admin', 'viewer')),
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    last_login TEXT
+);
 """
 # Columns added after the first release; existing alerts.db files are upgraded in place on startup.
 MIGRATIONS = (
@@ -2643,8 +2667,14 @@ class Database:
         def finish(item: dict[str, Any]) -> dict[str, Any]:
             item["top_signatures"] = [s for s, _ in item["top_signatures"].most_common(3)]
             return item
-        return {"origins": [finish(v) for v in origins.values()],
-                "flows": [finish(v) for v in flows.values()]}
+        rank = lambda item: (SEVERITY_RANK.get(item.get("max_severity") or "", 99), -int(item.get("occurrence_sum") or 0))
+        sorted_origins = sorted((finish(v) for v in origins.values()), key=rank)
+        sorted_flows = sorted((finish(v) for v in flows.values()), key=rank)
+        return {
+            "origins": sorted_origins[:400],
+            "flows": sorted_flows[:600],
+            "total_origins": len(sorted_origins),
+        }
 
     def bulk_resolve_blocked(self) -> int:
         with self._write_lock:
@@ -3486,6 +3516,202 @@ class Database:
                 "internal": bool(is_internal_ip(str(base))),
             })
         return result
+
+    _USER_COLUMNS = "id, username, email, auth_provider, role, is_active, created_at, last_login"
+
+    @staticmethod
+    def _user_dict(row: sqlite3.Row | None) -> dict[str, Any] | None:
+        if row is None:
+            return None
+        d = dict(row)
+        d.pop("password_hash", None)
+        d["is_active"] = bool(d.get("is_active", 1))
+        return d
+
+    def count_users(self, auth_provider: str | None = None, *, active_only: bool = False) -> int:
+        where: list[str] = []
+        params: list[Any] = []
+        if auth_provider:
+            where.append("auth_provider = ?")
+            params.append(auth_provider)
+        if active_only:
+            where.append("is_active = 1")
+        sql = "SELECT COUNT(*) FROM users" + (f" WHERE {' AND '.join(where)}" if where else "")
+        with self._read_lock:
+            return int(self._reader.execute(sql, params).fetchone()[0])
+
+    def count_active_admins(self) -> int:
+        with self._read_lock:
+            return int(
+                self._reader.execute(
+                    "SELECT COUNT(*) FROM users WHERE role = 'admin' AND is_active = 1"
+                ).fetchone()[0]
+            )
+
+    def list_users(self) -> list[dict[str, Any]]:
+        with self._read_lock:
+            rows = self._reader.execute(
+                f"SELECT {self._USER_COLUMNS} FROM users ORDER BY id ASC"
+            ).fetchall()
+        return [u for u in (self._user_dict(r) for r in rows) if u is not None]
+
+    def get_user(self, user_id: int) -> dict[str, Any] | None:
+        with self._read_lock:
+            row = self._reader.execute(
+                f"SELECT {self._USER_COLUMNS} FROM users WHERE id = ?", (user_id,)
+            ).fetchone()
+        return self._user_dict(row)
+
+    def get_user_with_hash(self, username: str, auth_provider: str | None = None) -> dict[str, Any] | None:
+        sql = f"SELECT {self._USER_COLUMNS}, password_hash FROM users WHERE username = ?"
+        params: list[Any] = [username.strip()]
+        if auth_provider:
+            sql += " AND auth_provider = ?"
+            params.append(auth_provider)
+        with self._read_lock:
+            row = self._reader.execute(sql, params).fetchone()
+        if row is None:
+            return None
+        d = dict(row)
+        d["is_active"] = bool(d.get("is_active", 1))
+        return d
+
+    def create_user(
+        self,
+        username: str,
+        *,
+        email: str | None = None,
+        password: str | None = None,
+        auth_provider: str = "local",
+        role: str = "viewer",
+        is_active: bool = True,
+    ) -> dict[str, Any]:
+        uname = username.strip()
+        if not uname:
+            raise ValueError("Username is required")
+        if auth_provider not in ("local", "okta"):
+            raise ValueError("Invalid auth_provider")
+        if role not in ("admin", "viewer"):
+            raise ValueError("Invalid role")
+        pw_hash = hash_password(password) if password else None
+        if auth_provider == "local" and not pw_hash:
+            raise ValueError("Password is required for local users")
+        now = utc_now_iso()
+        with self._write_lock:
+            cur = self._writer.execute(
+                "INSERT INTO users(username, email, password_hash, auth_provider, role, is_active, created_at) "
+                "VALUES(?, ?, ?, ?, ?, ?, ?)",
+                (uname, email.strip() if email else None, pw_hash, auth_provider, role, 1 if is_active else 0, now),
+            )
+            row = self._writer.execute(
+                f"SELECT {self._USER_COLUMNS} FROM users WHERE id = ?", (cur.lastrowid,)
+            ).fetchone()
+        user = self._user_dict(row)
+        assert user is not None
+        return user
+
+    def upsert_bootstrap_admin(self, username: str, password: str) -> dict[str, Any]:
+        uname = username.strip()
+        pw_hash = hash_password(password)
+        now = utc_now_iso()
+        with self._write_lock:
+            existing = self._writer.execute(
+                f"SELECT {self._USER_COLUMNS} FROM users WHERE username = ?", (uname,)
+            ).fetchone()
+            if existing is None:
+                cur = self._writer.execute(
+                    "INSERT INTO users(username, password_hash, auth_provider, role, is_active, created_at) "
+                    "VALUES(?, ?, 'local', 'admin', 1, ?)",
+                    (uname, pw_hash, now),
+                )
+                uid = cur.lastrowid
+            else:
+                uid = existing["id"]
+                self._writer.execute(
+                    "UPDATE users SET password_hash = ?, auth_provider = 'local', role = 'admin', is_active = 1 "
+                    "WHERE id = ?",
+                    (pw_hash, uid),
+                )
+            row = self._writer.execute(
+                f"SELECT {self._USER_COLUMNS} FROM users WHERE id = ?", (uid,)
+            ).fetchone()
+        user = self._user_dict(row)
+        assert user is not None
+        return user
+
+    def upsert_okta_user(
+        self, username: str, email: str | None = None, default_role: str = "admin"
+    ) -> dict[str, Any]:
+        uname = username.strip()
+        mail = email.strip() if email else None
+        now = utc_now_iso()
+        with self._write_lock:
+            existing = self._writer.execute(
+                f"SELECT {self._USER_COLUMNS} FROM users WHERE username = ?", (uname,)
+            ).fetchone()
+            if existing is None:
+                cur = self._writer.execute(
+                    "INSERT INTO users(username, email, password_hash, auth_provider, role, is_active, created_at, last_login) "
+                    "VALUES(?, ?, NULL, 'okta', ?, 1, ?, ?)",
+                    (uname, mail, default_role, now, now),
+                )
+                uid = cur.lastrowid
+            else:
+                uid = existing["id"]
+                self._writer.execute(
+                    "UPDATE users SET email = COALESCE(?, email), last_login = ? WHERE id = ?",
+                    (mail, now, uid),
+                )
+            row = self._writer.execute(
+                f"SELECT {self._USER_COLUMNS} FROM users WHERE id = ?", (uid,)
+            ).fetchone()
+        user = self._user_dict(row)
+        assert user is not None
+        return user
+
+    def update_user(
+        self,
+        user_id: int,
+        *,
+        role: str | None = None,
+        is_active: bool | None = None,
+        password: str | None = None,
+        email: str | None = None,
+    ) -> dict[str, Any] | None:
+        sets: list[str] = []
+        params: list[Any] = []
+        if role is not None:
+            if role not in ("admin", "viewer"):
+                raise ValueError("Invalid role")
+            sets.append("role = ?")
+            params.append(role)
+        if is_active is not None:
+            sets.append("is_active = ?")
+            params.append(1 if is_active else 0)
+        if password is not None:
+            sets.append("password_hash = ?")
+            params.append(hash_password(password))
+        if email is not None:
+            sets.append("email = ?")
+            params.append(email.strip() or None)
+        with self._write_lock:
+            if sets:
+                params.append(user_id)
+                cur = self._writer.execute(f"UPDATE users SET {', '.join(sets)} WHERE id = ?", params)
+                if cur.rowcount == 0:
+                    return None
+            row = self._writer.execute(
+                f"SELECT {self._USER_COLUMNS} FROM users WHERE id = ?", (user_id,)
+            ).fetchone()
+        return self._user_dict(row)
+
+    def record_user_login(self, user_id: int) -> None:
+        with self._write_lock:
+            self._writer.execute("UPDATE users SET last_login = ? WHERE id = ?", (utc_now_iso(), user_id))
+
+    def delete_user(self, user_id: int) -> bool:
+        with self._write_lock:
+            return self._writer.execute("DELETE FROM users WHERE id = ?", (user_id,)).rowcount > 0
 
     def threat_ips(self, days: int = BLOCKLIST_DAYS) -> list[str]:
         """Public source IPs of recent Critical/High network / auth findings that the AI did not rate as likely false
@@ -8259,6 +8485,13 @@ class AppState:
         self.notifier: DiscordNotifier
         self.geoip_update_lock: asyncio.Lock
         self.geoip_last_update: dict[str, Any] | None = None
+        self._auth: AuthManager | None = None
+
+    @property
+    def auth(self) -> AuthManager:
+        if self._auth is None:
+            self._auth = AuthManager(self)
+        return self._auth
 
     @property
     def udp_listening(self) -> bool:
@@ -8273,6 +8506,7 @@ class AppState:
         self.maintenance_lock = asyncio.Lock()
         self.db = Database(DB_PATH)
         await asyncio.to_thread(self.db.open)
+        await asyncio.to_thread(self.auth.on_startup)
         self.enricher = Enricher(
             ReverseDNS(DNS_SERVER), await asyncio.to_thread(GeoIP, GEOIP_CITY_DB, GEOIP_ASN_DB),
             await asyncio.to_thread(MacVendors, MAC_VENDORS_PATH),
@@ -8484,6 +8718,520 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         await STATE.stop()
 
 
+# ======================================================================================
+# Authentication & Sessions (optional: disabled / local / Okta OIDC)
+# ======================================================================================
+SESSION_COOKIE_NAME = "apex_session"
+OIDC_STATE_COOKIE_NAME = "apex_oidc_state"
+SESSION_TTL_SECONDS = 7 * 24 * 3600
+OIDC_STATE_TTL_SECONDS = 600
+_ARGON2 = _Argon2Hasher() if _Argon2Hasher is not None else None
+_USERNAME_RE = re.compile(r"^[A-Za-z0-9_.@-]{2,64}$")
+_EXEMPT_AUTH_PATHS = frozenset({
+    "/health", "/healthz", "/login", "/setup",
+    "/auth/local/login", "/auth/setup", "/auth/logout",
+    "/auth/okta/login", "/auth/okta/callback",
+    "/api/auth/status", "/favicon.ico",
+})
+_SESSION_SECRET_CACHE: dict[str, str] = {}
+
+
+def _b64u_encode(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+
+def _b64u_decode(text: str) -> bytes:
+    pad = "=" * (-len(text) % 4)
+    return base64.urlsafe_b64decode((text + pad).encode("ascii"))
+
+
+def hash_password(password: str) -> str:
+    """Hash a password with Argon2id (or memory-hard scrypt fallback)."""
+    if _ARGON2 is not None:
+        return _ARGON2.hash(password)
+    salt = secrets.token_bytes(16)
+    n, r, p = 16384, 8, 1
+    digest = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=n, r=r, p=p, dklen=32)
+    return f"scrypt${n}${r}${p}${_b64u_encode(salt)}${_b64u_encode(digest)}"
+
+
+def verify_password(password: str, stored_hash: str | None) -> bool:
+    """Verify a plaintext password against an Argon2 or scrypt hash."""
+    if not stored_hash or not password:
+        return False
+    if stored_hash.startswith("$argon2"):
+        if _ARGON2 is None:
+            return False
+        try:
+            return bool(_ARGON2.verify(stored_hash, password))
+        except Exception:
+            return False
+    if stored_hash.startswith("scrypt$"):
+        parts = stored_hash.split("$")
+        if len(parts) != 6:
+            return False
+        try:
+            n, r, p = int(parts[1]), int(parts[2]), int(parts[3])
+            salt = _b64u_decode(parts[4])
+            expected = _b64u_decode(parts[5])
+        except Exception:
+            return False
+        actual = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=n, r=r, p=p, dklen=len(expected))
+        return hmac.compare_digest(actual, expected)
+    return False
+
+
+def sign_cookie_token(payload: dict[str, Any], secret: str, ttl_seconds: int) -> str:
+    now = int(time.time())
+    body = {**payload, "iat": now, "exp": now + ttl_seconds}
+    encoded = _b64u_encode(json.dumps(body, separators=(",", ":"), sort_keys=True).encode("utf-8"))
+    sig = _b64u_encode(hmac.new(secret.encode("utf-8"), encoded.encode("ascii"), hashlib.sha256).digest())
+    return f"{encoded}.{sig}"
+
+
+def verify_cookie_token(token: str | None, secret: str) -> dict[str, Any] | None:
+    if not token or "." not in token or not secret:
+        return None
+    encoded, sig = token.rsplit(".", 1)
+    expected_sig = _b64u_encode(hmac.new(secret.encode("utf-8"), encoded.encode("ascii"), hashlib.sha256).digest())
+    if not hmac.compare_digest(sig, expected_sig):
+        return None
+    try:
+        data = json.loads(_b64u_decode(encoded).decode("utf-8"))
+    except Exception:
+        return None
+    if not isinstance(data, dict) or int(data.get("exp") or 0) < int(time.time()):
+        return None
+    return data
+
+
+def _client_ip_from_request(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    if fwd:
+        return fwd
+    return request.client.host if request.client else "unknown"
+
+
+def _request_is_https(request: Request) -> bool:
+    proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    return proto == "https" or request.url.scheme == "https"
+
+
+def _safe_next_url(value: str | None) -> str:
+    if not value or not value.startswith("/") or value.startswith("//"):
+        return "/"
+    return value
+
+
+class AuthRateLimiter:
+    """In-memory sliding-window brute-force rate limiter for local login."""
+
+    def __init__(self, max_failures: int = 5, window_seconds: int = 300) -> None:
+        self.max_failures = max_failures
+        self.window_seconds = window_seconds
+        self._failures: dict[str, deque[float]] = {}
+        self._lock = threading.Lock()
+
+    def _prune(self, ip: str, now: float) -> deque[float]:
+        bucket = self._failures.setdefault(ip, deque())
+        cutoff = now - self.window_seconds
+        while bucket and bucket[0] < cutoff:
+            bucket.popleft()
+        return bucket
+
+    def is_limited(self, ip: str) -> bool:
+        now = time.monotonic()
+        with self._lock:
+            bucket = self._prune(ip, now)
+            return len(bucket) >= self.max_failures
+
+    def record_failure(self, ip: str) -> int:
+        now = time.monotonic()
+        with self._lock:
+            bucket = self._prune(ip, now)
+            bucket.append(now)
+            return len(bucket)
+
+    def reset(self, ip: str) -> None:
+        with self._lock:
+            self._failures.pop(ip, None)
+
+
+@dataclass(frozen=True)
+class AuthConfig:
+    auth_mode: str
+    auth_enabled: bool
+    local_enabled: bool
+    okta_enabled: bool
+    admin_username: str
+    admin_password: str
+    app_api_token: str
+    okta_issuer: str
+    okta_client_id: str
+    okta_client_secret: str
+    okta_redirect_uri: str
+    okta_allowed_groups: tuple[str, ...]
+
+
+def _jwk_to_public_key(jwk: dict[str, Any]) -> Any:
+    if _crypto_rsa is None or _crypto_ec is None:
+        raise RuntimeError("cryptography library is required to verify OIDC ID tokens")
+    kty = jwk.get("kty")
+    if kty == "RSA":
+        n = int.from_bytes(_b64u_decode(jwk["n"]), "big")
+        e = int.from_bytes(_b64u_decode(jwk["e"]), "big")
+        return _crypto_rsa.RSAPublicNumbers(e, n).public_key()
+    if kty == "EC":
+        curves = {
+            "P-256": _crypto_ec.SECP256R1(),
+            "P-384": _crypto_ec.SECP384R1(),
+            "P-521": _crypto_ec.SECP521R1(),
+        }
+        curve = curves.get(jwk.get("crv", ""))
+        if curve is None:
+            raise ValueError(f"Unsupported EC curve: {jwk.get('crv')}")
+        x = int.from_bytes(_b64u_decode(jwk["x"]), "big")
+        y = int.from_bytes(_b64u_decode(jwk["y"]), "big")
+        return _crypto_ec.EllipticCurvePublicNumbers(x, y, curve).public_key()
+    raise ValueError(f"Unsupported JWK kty: {kty}")
+
+
+def verify_oidc_id_token(
+    id_token: str,
+    jwks: dict[str, Any],
+    issuer: str,
+    client_id: str,
+    expected_nonce: str | None,
+) -> dict[str, Any]:
+    parts = id_token.split(".")
+    if len(parts) != 3:
+        raise ValueError("Malformed ID token")
+    header_b64, payload_b64, sig_b64 = parts
+    header = json.loads(_b64u_decode(header_b64).decode("utf-8"))
+    claims = json.loads(_b64u_decode(payload_b64).decode("utf-8"))
+    alg = str(header.get("alg") or "")
+    alg_hashes = {
+        "RS256": _crypto_hashes.SHA256() if _crypto_hashes else None,
+        "RS384": _crypto_hashes.SHA384() if _crypto_hashes else None,
+        "RS512": _crypto_hashes.SHA512() if _crypto_hashes else None,
+        "ES256": _crypto_hashes.SHA256() if _crypto_hashes else None,
+        "ES384": _crypto_hashes.SHA384() if _crypto_hashes else None,
+        "ES512": _crypto_hashes.SHA512() if _crypto_hashes else None,
+    }
+    hash_obj = alg_hashes.get(alg)
+    if hash_obj is None:
+        raise ValueError(f"Unsupported or disallowed ID token algorithm: {alg}")
+
+    keys = jwks.get("keys") if isinstance(jwks, dict) else None
+    if not isinstance(keys, list) or not keys:
+        raise ValueError("OIDC JWKS response contained no keys")
+    kid = header.get("kid")
+    matched = [k for k in keys if (kid and k.get("kid") == kid) or (not kid)]
+    if not matched:
+        raise ValueError(f"Signing key {kid!r} not found in JWKS")
+
+    signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
+    raw_sig = _b64u_decode(sig_b64)
+    verified = False
+    for jwk in matched:
+        try:
+            pub = _jwk_to_public_key(jwk)
+            if alg.startswith("RS"):
+                pub.verify(raw_sig, signing_input, _crypto_padding.PKCS1v15(), hash_obj)
+            else:
+                half = len(raw_sig) // 2
+                r = int.from_bytes(raw_sig[:half], "big")
+                s = int.from_bytes(raw_sig[half:], "big")
+                pub.verify(_encode_dss_sig(r, s), signing_input, _crypto_ec.ECDSA(hash_obj))
+            verified = True
+            break
+        except Exception:
+            continue
+    if not verified:
+        raise ValueError("ID token signature verification failed")
+
+    token_iss = str(claims.get("iss") or "").rstrip("/")
+    if not token_iss or token_iss != issuer.rstrip("/"):
+        raise ValueError("ID token issuer mismatch")
+    aud = claims.get("aud")
+    aud_ok = aud == client_id or (isinstance(aud, list) and client_id in aud)
+    if not aud_ok:
+        raise ValueError("ID token audience mismatch")
+    exp = int(claims.get("exp") or 0)
+    if exp < int(time.time()) - 60:
+        raise ValueError("ID token has expired")
+    if expected_nonce and claims.get("nonce") != expected_nonce:
+        raise ValueError("ID token nonce mismatch")
+    return claims
+
+
+class AuthManager:
+    """Modular authentication controller supporting disabled, local accounts, and Okta OIDC."""
+
+    def __init__(self, state: AppState) -> None:
+        self.state = state
+        self.rate_limiter = AuthRateLimiter()
+        self._oidc_meta_cache: dict[str, tuple[float, dict[str, Any]]] = {}
+        self._jwks_cache: dict[str, tuple[float, dict[str, Any]]] = {}
+        self._bootstrap_checked: tuple[str, str] | None = None
+
+    def _db(self) -> Database | None:
+        return getattr(self.state, "db", None)
+
+    def config(self) -> AuthConfig:
+        raw_mode = os.getenv("AUTH_MODE", "").strip().lower()
+        okta_issuer = os.getenv("OKTA_ISSUER", "").strip().rstrip("/")
+        okta_client_id = os.getenv("OKTA_CLIENT_ID", "").strip()
+        okta_client_secret = os.getenv("OKTA_CLIENT_SECRET", "").strip()
+        okta_redirect_uri = os.getenv("OKTA_REDIRECT_URI", "").strip()
+        okta_groups = tuple(g.strip() for g in os.getenv("OKTA_ALLOWED_GROUPS", "").split(",") if g.strip())
+        admin_username = os.getenv("ADMIN_USERNAME", "").strip()
+        admin_password = os.getenv("ADMIN_PASSWORD", "")
+        app_api_token = os.getenv("APP_API_TOKEN", "").strip()
+
+        if raw_mode in ("none", "off", "disabled", "false", "0"):
+            mode = "none"
+        elif raw_mode in ("local", "okta", "hybrid"):
+            mode = raw_mode
+        elif not raw_mode:
+            if okta_issuer and okta_client_id:
+                mode = "okta"
+            elif admin_username and admin_password:
+                mode = "local"
+            else:
+                mode = "none"
+        else:
+            log.warning("Invalid AUTH_MODE=%r; defaulting to 'none'", raw_mode)
+            mode = "none"
+
+        auth_enabled = mode != "none"
+        okta_configured = bool(okta_issuer and okta_client_id)
+        okta_enabled = auth_enabled and okta_configured and mode in ("okta", "hybrid", "local")
+        db = self._db()
+        if auth_enabled and admin_username and admin_password and db is not None:
+            if self._bootstrap_checked != (admin_username, admin_password):
+                with contextlib.suppress(sqlite3.Error):
+                    db.upsert_bootstrap_admin(admin_username, admin_password)
+                    self._bootstrap_checked = (admin_username, admin_password)
+
+        local_count = 0
+        if db is not None:
+            with contextlib.suppress(sqlite3.Error):
+                local_count = db.count_users("local")
+        local_enabled = auth_enabled and (
+            mode in ("local", "hybrid")
+            or bool(admin_username and admin_password)
+            or local_count > 0
+            or not okta_configured
+        )
+        return AuthConfig(
+            auth_mode=mode,
+            auth_enabled=auth_enabled,
+            local_enabled=local_enabled,
+            okta_enabled=okta_enabled,
+            admin_username=admin_username,
+            admin_password=admin_password,
+            app_api_token=app_api_token,
+            okta_issuer=okta_issuer,
+            okta_client_id=okta_client_id,
+            okta_client_secret=okta_client_secret,
+            okta_redirect_uri=okta_redirect_uri,
+            okta_allowed_groups=okta_groups,
+        )
+
+    def session_secret(self) -> str:
+        env_secret = os.getenv("SESSION_SECRET", "").strip()
+        if env_secret:
+            return env_secret
+        db = self._db()
+        db_path = getattr(db, "path", None) if db is not None else None
+        secret_dir = Path(db_path).parent if db_path and db_path != ":memory:" else Path(DB_PATH).parent
+        secret_file = secret_dir / ".session_secret"
+        cache_key = str(secret_file)
+        if cache_key in _SESSION_SECRET_CACHE:
+            return _SESSION_SECRET_CACHE[cache_key]
+        with contextlib.suppress(OSError):
+            if secret_file.is_file():
+                existing = secret_file.read_text(encoding="utf-8").strip()
+                if len(existing) >= 16:
+                    _SESSION_SECRET_CACHE[cache_key] = existing
+                    return existing
+        generated = secrets.token_urlsafe(48)
+        with contextlib.suppress(OSError):
+            secret_file.parent.mkdir(parents=True, exist_ok=True)
+            secret_file.write_text(generated, encoding="utf-8")
+            with contextlib.suppress(OSError):
+                os.chmod(secret_file, 0o600)
+        _SESSION_SECRET_CACHE[cache_key] = generated
+        return generated
+
+    def on_startup(self) -> None:
+        cfg = self.config()
+        if not cfg.auth_enabled:
+            log.info("Authentication disabled (AUTH_MODE=none)")
+            return
+        self.session_secret()
+        log.info(
+            "Authentication enabled: mode=%s local=%s okta=%s",
+            cfg.auth_mode, cfg.local_enabled, cfg.okta_enabled,
+        )
+
+    def needs_setup(self, cfg: AuthConfig | None = None) -> bool:
+        cfg = cfg or self.config()
+        if not cfg.auth_enabled or cfg.auth_mode not in ("local", "hybrid"):
+            return False
+        if cfg.admin_username and cfg.admin_password:
+            return False
+        db = self._db()
+        return db is not None and db.count_users("local") == 0
+
+    def authenticate_request(self, request: Request, cfg: AuthConfig | None = None) -> dict[str, Any] | None:
+        cfg = cfg or self.config()
+        if not cfg.auth_enabled:
+            return None
+        if cfg.app_api_token:
+            auth_header = request.headers.get("authorization", "")
+            bearer = auth_header[7:].strip() if auth_header.lower().startswith("bearer ") else ""
+            header_tok = request.headers.get("x-api-token", "").strip()
+            candidate = bearer or header_tok
+            if candidate and hmac.compare_digest(candidate, cfg.app_api_token):
+                return {"id": 0, "username": "api-token", "email": None, "auth_provider": "token", "role": "admin", "is_active": True, "is_token": True}
+        cookie_val = request.cookies.get(SESSION_COOKIE_NAME)
+        claims = verify_cookie_token(cookie_val, self.session_secret())
+        if not claims:
+            return None
+        uid = claims.get("uid")
+        if not isinstance(uid, int) or uid <= 0:
+            return None
+        db = self._db()
+        if db is None:
+            return None
+        user = db.get_user(uid)
+        if user is None or not user.get("is_active"):
+            return None
+        return user
+
+    def status_dict(self, user: dict[str, Any] | None = None, cfg: AuthConfig | None = None) -> dict[str, Any]:
+        cfg = cfg or self.config()
+        safe_user = None
+        if user is not None:
+            safe_user = {k: v for k, v in user.items() if k != "password_hash"}
+        return {
+            "auth_enabled": cfg.auth_enabled,
+            "auth_mode": cfg.auth_mode,
+            "okta_enabled": cfg.okta_enabled,
+            "local_enabled": cfg.local_enabled,
+            "needs_setup": self.needs_setup(cfg),
+            "user": safe_user,
+        }
+
+    def set_session_cookie(self, response: Response, user: dict[str, Any], request: Request) -> None:
+        token = sign_cookie_token(
+            {"uid": int(user["id"]), "u": user["username"], "role": user.get("role", "viewer")},
+            self.session_secret(),
+            SESSION_TTL_SECONDS,
+        )
+        response.set_cookie(
+            SESSION_COOKIE_NAME,
+            token,
+            max_age=SESSION_TTL_SECONDS,
+            httponly=True,
+            samesite="lax",
+            secure=_request_is_https(request),
+            path="/",
+        )
+
+    async def _oidc_get_json(self, url: str) -> dict[str, Any]:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.get(url, headers={"Accept": "application/json"})
+            resp.raise_for_status()
+            data = resp.json()
+            if not isinstance(data, dict):
+                raise ValueError("Expected JSON object from OIDC endpoint")
+            return data
+
+    async def _oidc_post_form(self, url: str, data: dict[str, str]) -> dict[str, Any]:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.post(url, data=data, headers={"Accept": "application/json"})
+            resp.raise_for_status()
+            out = resp.json()
+            if not isinstance(out, dict):
+                raise ValueError("Expected JSON object from OIDC token endpoint")
+            return out
+
+    async def oidc_discovery(self, issuer: str) -> dict[str, Any]:
+        now = time.monotonic()
+        cached = self._oidc_meta_cache.get(issuer)
+        if cached and now - cached[0] < 3600:
+            return cached[1]
+        meta = await self._oidc_get_json(f"{issuer.rstrip('/')}/.well-known/openid-configuration")
+        self._oidc_meta_cache[issuer] = (now, meta)
+        return meta
+
+    async def oidc_jwks(self, jwks_uri: str, *, force: bool = False) -> dict[str, Any]:
+        now = time.monotonic()
+        cached = None if force else self._jwks_cache.get(jwks_uri)
+        if cached and now - cached[0] < 3600:
+            return cached[1]
+        jwks = await self._oidc_get_json(jwks_uri)
+        self._jwks_cache[jwks_uri] = (now, jwks)
+        return jwks
+
+
+def _get_auth_manager() -> AuthManager:
+    mgr = getattr(STATE, "auth", None)
+    if mgr is None:
+        mgr = AuthManager(STATE)
+        with contextlib.suppress(Exception):
+            STATE.auth = mgr
+    return mgr
+
+
+class AuthMiddleware:
+    """Pure ASGI authentication guard; bypassed completely when AUTH_MODE=none."""
+
+    def __init__(self, app: Any) -> None:
+        self.app = app
+
+    async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        scope.setdefault("state", {})["user"] = None
+        path = str(scope.get("path") or "/")
+        auth_mgr = _get_auth_manager()
+        cfg = auth_mgr.config()
+        if not cfg.auth_enabled:
+            await self.app(scope, receive, send)
+            return
+
+        request = Request(scope)
+        user = auth_mgr.authenticate_request(request, cfg)
+        scope["state"]["user"] = user
+
+        if path in _EXEMPT_AUTH_PATHS or path.startswith("/static/"):
+            await self.app(scope, receive, send)
+            return
+
+        if user is not None:
+            await self.app(scope, receive, send)
+            return
+
+        accept = request.headers.get("accept", "").lower()
+        if path.startswith("/api/") or "text/html" not in accept:
+            resp: Response = JSONResponse({"detail": "Authentication required"}, status_code=401)
+            await resp(scope, receive, send)
+            return
+
+        if auth_mgr.needs_setup(cfg):
+            target = "/setup"
+        else:
+            safe_next = _safe_next_url(path + (f"?{request.url.query}" if request.url.query else ""))
+            target = "/login" if safe_next == "/" else f"/login?next={quote(safe_next, safe='')}"
+        resp = RedirectResponse(target, status_code=302)
+        await resp(scope, receive, send)
+
+
 class SecurityHeadersMiddleware:
     """Pure ASGI middleware, so streaming responses are passed through untouched."""
 
@@ -8550,11 +9298,12 @@ logging.getLogger("httpx").addFilter(RedactWebhookLog())
 
 app = FastAPI(title=APP_TITLE, version=APP_VERSION, lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")), name="static")
+app.add_middleware(AuthMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
 
 CSP_TEMPLATE = (
     "default-src 'none'; script-src 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; connect-src 'self'; "
-    "img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    "img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 )
 
 
@@ -8564,6 +9313,8 @@ CSP_TEMPLATE = (
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 async def index(request: Request):
     nonce = secrets.token_urlsafe(16)
+    user = getattr(request.state, "user", None)
+    auth_info = _get_auth_manager().status_dict(user)
     boot = {
         "title": APP_TITLE, "version": APP_VERSION, "model": OLLAMA_MODEL, "ollama_url": OLLAMA_URL,
         "syslog_port": SYSLOG_PORT, "severities": list(SEVERITY_LEVELS), "formats": list(LOG_FORMATS),
@@ -8572,6 +9323,7 @@ async def index(request: Request):
             STATE.db.config.maxmind_account_id, STATE.db.config.maxmind_license_key
         ),
         "automute_votes": FEEDBACK_AUTOMUTE_VOTES,
+        "auth": auth_info,
         **firewall_config(),
         "auto_block_enabled": AUTO_BLOCK_ENABLED,
         "block_ttl_hours": AUTO_BLOCK_TTL_HOURS,
@@ -8588,6 +9340,7 @@ async def index(request: Request):
     return response
 
 
+@app.get("/health", include_in_schema=False)
 @app.get("/healthz", include_in_schema=False)
 async def healthz():
     try:
@@ -9814,6 +10567,414 @@ async def api_chat(req: ChatRequest):
         body(), media_type="text/plain; charset=utf-8",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+class CreateUserRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    username: str = Field(min_length=2, max_length=64)
+    password: str = Field(min_length=8, max_length=256)
+    email: str | None = Field(default=None, max_length=160)
+    role: Literal["admin", "viewer"] = "viewer"
+
+
+class UpdateUserRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    role: Literal["admin", "viewer"] | None = None
+    is_active: bool | None = None
+    password: str | None = Field(default=None, min_length=8, max_length=256)
+    email: str | None = Field(default=None, max_length=160)
+
+
+class ChangePasswordRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    current_password: str = Field(min_length=1, max_length=256)
+    new_password: str = Field(min_length=8, max_length=256)
+
+
+async def _read_auth_payload(request: Request) -> tuple[dict[str, Any], bool]:
+    ctype = request.headers.get("content-type", "").lower()
+    raw = await request.body()
+    wants_json = "application/json" in ctype or "application/json" in request.headers.get("accept", "").lower()
+    if "application/json" in ctype:
+        try:
+            data = json.loads(raw.decode("utf-8") or "{}")
+            return (data if isinstance(data, dict) else {}), True
+        except Exception:
+            return {}, True
+    parsed = parse_qs(raw.decode("utf-8"), keep_blank_values=True)
+    return {k: v[0] for k, v in parsed.items() if v}, wants_json
+
+
+def _render_auth_template(
+    request: Request,
+    template_name: str,
+    context: dict[str, Any],
+    *,
+    status_code: int = 200,
+) -> HTMLResponse:
+    nonce = secrets.token_urlsafe(16)
+    try:
+        resp = STATE.templates.TemplateResponse(
+            request, template_name, {"nonce": nonce, "title": APP_TITLE, **context}, status_code=status_code
+        )
+        resp.headers["Content-Security-Policy"] = CSP_TEMPLATE.format(nonce=nonce)
+        return resp
+    except TemplateNotFound:
+        err = context.get("error") or ""
+        return HTMLResponse(f"<h1>{APP_TITLE}</h1><p>{err}</p>", status_code=status_code)
+
+
+def _public_origin(request: Request) -> str:
+    proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip() or request.url.scheme
+    host = request.headers.get("x-forwarded-host", "").split(",")[0].strip() or request.headers.get("host", "")
+    if host:
+        return f"{proto}://{host}".rstrip("/")
+    return str(request.base_url).rstrip("/")
+
+
+def _require_admin(request: Request) -> dict[str, Any] | None:
+    cfg = _get_auth_manager().config()
+    if not cfg.auth_enabled:
+        return {"username": "local-admin", "role": "admin", "auth_provider": "none"}
+    user = getattr(request.state, "user", None)
+    if user is None:
+        raise HTTPException(401, "Authentication required")
+    if user.get("role") != "admin":
+        raise HTTPException(403, "Administrator role required")
+    return user
+
+
+@app.get("/api/auth/status")
+async def api_auth_status(request: Request):
+    return STATE.auth.status_dict(getattr(request.state, "user", None))
+
+
+@app.get("/login", response_class=HTMLResponse, include_in_schema=False)
+async def login_page(request: Request, error: str = "", next: str = "/"):
+    cfg = STATE.auth.config()
+    next_url = _safe_next_url(next)
+    if not cfg.auth_enabled or getattr(request.state, "user", None) is not None:
+        return RedirectResponse(next_url, status_code=302)
+    if STATE.auth.needs_setup(cfg):
+        return RedirectResponse("/setup", status_code=302)
+    status = STATE.auth.status_dict(None, cfg)
+    return _render_auth_template(
+        request, "login.html", {"status": status, "error": error, "next_url": next_url}
+    )
+
+
+@app.get("/setup", response_class=HTMLResponse, include_in_schema=False)
+async def setup_page(request: Request, error: str = ""):
+    cfg = STATE.auth.config()
+    if not cfg.auth_enabled or getattr(request.state, "user", None) is not None:
+        return RedirectResponse("/", status_code=302)
+    if not STATE.auth.needs_setup(cfg):
+        return RedirectResponse("/login", status_code=302)
+    return _render_auth_template(request, "setup.html", {"error": error})
+
+
+@app.post("/setup", include_in_schema=False)
+@app.post("/auth/setup", include_in_schema=False)
+async def setup_submit(request: Request):
+    cfg = STATE.auth.config()
+    payload, wants_json = await _read_auth_payload(request)
+    if not STATE.auth.needs_setup(cfg):
+        if wants_json:
+            raise HTTPException(403, "Initial admin setup is already complete")
+        return RedirectResponse("/login", status_code=302)
+
+    username = str(payload.get("username") or "").strip()
+    password = str(payload.get("password") or "")
+    email = str(payload.get("email") or "").strip() or None
+    err = ""
+    if not _USERNAME_RE.match(username):
+        err = "Username must be 2-64 characters (letters, numbers, _, ., @, -)."
+    elif len(password) < 8:
+        err = "Password must be at least 8 characters long."
+    if err:
+        if wants_json:
+            raise HTTPException(400, err)
+        return _render_auth_template(request, "setup.html", {"error": err}, status_code=400)
+
+    try:
+        user = await asyncio.to_thread(
+            STATE.db.create_user, username, email=email, password=password, auth_provider="local", role="admin"
+        )
+    except sqlite3.IntegrityError:
+        err = "A user with that username already exists."
+        if wants_json:
+            raise HTTPException(409, err)
+        return _render_auth_template(request, "setup.html", {"error": err}, status_code=409)
+
+    await asyncio.to_thread(STATE.db.record_user_login, int(user["id"]))
+    resp: Response = JSONResponse({"ok": True, "user": user}, status_code=201) if wants_json else RedirectResponse("/", status_code=302)
+    STATE.auth.set_session_cookie(resp, user, request)
+    return resp
+
+
+@app.post("/auth/local/login", include_in_schema=False)
+async def local_login(request: Request):
+    cfg = STATE.auth.config()
+    if not cfg.auth_enabled or not cfg.local_enabled:
+        raise HTTPException(404, "Local authentication is disabled")
+    payload, wants_json = await _read_auth_payload(request)
+    next_url = _safe_next_url(str(payload.get("next") or "/"))
+    client_ip = _client_ip_from_request(request)
+    status_info = STATE.auth.status_dict(None, cfg)
+
+    if STATE.auth.rate_limiter.is_limited(client_ip):
+        msg = "Too many failed login attempts. Please wait a few minutes and try again."
+        if wants_json:
+            return JSONResponse({"detail": msg}, status_code=429)
+        return _render_auth_template(
+            request, "login.html", {"status": status_info, "error": msg, "next_url": next_url}, status_code=429
+        )
+
+    username = str(payload.get("username") or "").strip()
+    password = str(payload.get("password") or "")
+    user = await asyncio.to_thread(STATE.db.get_user_with_hash, username, "local") if username else None
+    if user is None or not user.get("is_active") or not verify_password(password, user.get("password_hash")):
+        STATE.auth.rate_limiter.record_failure(client_ip)
+        msg = "Invalid username or password."
+        if wants_json:
+            return JSONResponse({"detail": msg}, status_code=401)
+        return _render_auth_template(
+            request, "login.html", {"status": status_info, "error": msg, "next_url": next_url}, status_code=401
+        )
+
+    STATE.auth.rate_limiter.reset(client_ip)
+    await asyncio.to_thread(STATE.db.record_user_login, int(user["id"]))
+    safe_user = {k: v for k, v in user.items() if k != "password_hash"}
+    resp: Response = JSONResponse({"ok": True, "user": safe_user}) if wants_json else RedirectResponse(next_url, status_code=302)
+    STATE.auth.set_session_cookie(resp, safe_user, request)
+    return resp
+
+
+@app.post("/auth/logout", include_in_schema=False)
+async def auth_logout():
+    resp = RedirectResponse("/login", status_code=302)
+    resp.delete_cookie(SESSION_COOKIE_NAME, path="/")
+    resp.delete_cookie(OIDC_STATE_COOKIE_NAME, path="/")
+    return resp
+
+
+@app.get("/auth/okta/login", include_in_schema=False)
+async def okta_login(request: Request, next: str = "/"):
+    cfg = STATE.auth.config()
+    if not cfg.auth_enabled or not cfg.okta_enabled:
+        raise HTTPException(404, "Okta OIDC SSO is not configured")
+    try:
+        meta = await STATE.auth.oidc_discovery(cfg.okta_issuer)
+    except Exception as exc:
+        log.warning("Okta discovery failed: %s", exc)
+        return _render_auth_template(
+            request,
+            "login.html",
+            {"status": STATE.auth.status_dict(None, cfg), "error": "Could not reach Okta OIDC discovery endpoint.", "next_url": "/"},
+            status_code=502,
+        )
+    auth_endpoint = str(meta.get("authorization_endpoint") or f"{cfg.okta_issuer}/v1/authorize")
+    redirect_uri = cfg.okta_redirect_uri or f"{_public_origin(request)}/auth/okta/callback"
+    state = secrets.token_urlsafe(24)
+    nonce = secrets.token_urlsafe(24)
+    code_verifier = secrets.token_urlsafe(48)
+    code_challenge = _b64u_encode(hashlib.sha256(code_verifier.encode("ascii")).digest())
+    scope = "openid profile email groups" if cfg.okta_allowed_groups else "openid profile email"
+    params = urlencode({
+        "client_id": cfg.okta_client_id,
+        "response_type": "code",
+        "scope": scope,
+        "redirect_uri": redirect_uri,
+        "state": state,
+        "nonce": nonce,
+        "code_challenge": code_challenge,
+        "code_challenge_method": "S256",
+    })
+    sep = "&" if "?" in auth_endpoint else "?"
+    resp = RedirectResponse(f"{auth_endpoint}{sep}{params}", status_code=302)
+    signed_state = sign_cookie_token(
+        {
+            "state": state,
+            "nonce": nonce,
+            "verifier": code_verifier,
+            "redirect_uri": redirect_uri,
+            "next": _safe_next_url(next),
+        },
+        STATE.auth.session_secret(),
+        OIDC_STATE_TTL_SECONDS,
+    )
+    resp.set_cookie(
+        OIDC_STATE_COOKIE_NAME,
+        signed_state,
+        max_age=OIDC_STATE_TTL_SECONDS,
+        httponly=True,
+        samesite="lax",
+        secure=_request_is_https(request),
+        path="/",
+    )
+    return resp
+
+
+@app.get("/auth/okta/callback", include_in_schema=False)
+async def okta_callback(
+    request: Request,
+    code: str = "",
+    state: str = "",
+    error: str = "",
+    error_description: str = "",
+):
+    cfg = STATE.auth.config()
+    if not cfg.auth_enabled or not cfg.okta_enabled:
+        raise HTTPException(404, "Okta OIDC SSO is not configured")
+    status_info = STATE.auth.status_dict(None, cfg)
+
+    def fail(msg: str, code_num: int = 400) -> HTMLResponse:
+        r = _render_auth_template(
+            request, "login.html", {"status": status_info, "error": msg, "next_url": "/"}, status_code=code_num
+        )
+        r.delete_cookie(OIDC_STATE_COOKIE_NAME, path="/")
+        return r
+
+    if error:
+        return fail(f"Okta sign-in failed: {error_description or error}", 401)
+    cookie_raw = request.cookies.get(OIDC_STATE_COOKIE_NAME)
+    state_data = verify_cookie_token(cookie_raw, STATE.auth.session_secret())
+    if not state_data or not state or not hmac.compare_digest(str(state_data.get("state") or ""), state):
+        return fail("Invalid or expired Okta OIDC state. Please try signing in again.", 400)
+    if not code:
+        return fail("Missing authorization code from Okta.", 400)
+
+    try:
+        meta = await STATE.auth.oidc_discovery(cfg.okta_issuer)
+        token_endpoint = str(meta.get("token_endpoint") or f"{cfg.okta_issuer}/v1/token")
+        jwks_uri = str(meta.get("jwks_uri") or f"{cfg.okta_issuer}/v1/keys")
+        form = {
+            "grant_type": "authorization_code",
+            "code": code,
+            "redirect_uri": str(state_data.get("redirect_uri") or ""),
+            "client_id": cfg.okta_client_id,
+            "code_verifier": str(state_data.get("verifier") or ""),
+        }
+        if cfg.okta_client_secret:
+            form["client_secret"] = cfg.okta_client_secret
+        token_data = await STATE.auth._oidc_post_form(token_endpoint, form)
+        id_token = str(token_data.get("id_token") or "")
+        if not id_token:
+            return fail("Okta response did not include an ID token.", 401)
+        jwks = await STATE.auth.oidc_jwks(jwks_uri)
+        try:
+            claims = verify_oidc_id_token(
+                id_token, jwks, str(meta.get("issuer") or cfg.okta_issuer), cfg.okta_client_id, str(state_data.get("nonce") or "")
+            )
+        except ValueError:
+            jwks = await STATE.auth.oidc_jwks(jwks_uri, force=True)
+            claims = verify_oidc_id_token(
+                id_token, jwks, str(meta.get("issuer") or cfg.okta_issuer), cfg.okta_client_id, str(state_data.get("nonce") or "")
+            )
+    except Exception as exc:
+        log.warning("Okta OIDC callback verification failed: %s", exc)
+        return fail(f"Okta token verification failed: {exc}", 401)
+
+    if cfg.okta_allowed_groups:
+        groups = claims.get("groups")
+        if groups is None and meta.get("userinfo_endpoint") and token_data.get("access_token"):
+            with contextlib.suppress(Exception):
+                async with httpx.AsyncClient(timeout=10.0) as client:
+                    ui_resp = await client.get(
+                        str(meta["userinfo_endpoint"]),
+                        headers={"Authorization": f"Bearer {token_data['access_token']}"},
+                    )
+                    if ui_resp.is_success:
+                        groups = ui_resp.json().get("groups")
+        user_groups = {str(g) for g in groups} if isinstance(groups, list) else set()
+        if not (user_groups & set(cfg.okta_allowed_groups)):
+            return fail("Access denied: your account is not in an allowed Okta group.", 403)
+
+    username = str(claims.get("preferred_username") or claims.get("email") or claims.get("sub") or "").strip()
+    email = str(claims.get("email") or "").strip() or None
+    if not username:
+        return fail("Okta ID token did not contain a valid user identifier.", 401)
+
+    user = await asyncio.to_thread(STATE.db.upsert_okta_user, username, email)
+    if not user.get("is_active"):
+        return fail("This user account has been disabled by an administrator.", 403)
+
+    resp = RedirectResponse(_safe_next_url(str(state_data.get("next") or "/")), status_code=302)
+    resp.delete_cookie(OIDC_STATE_COOKIE_NAME, path="/")
+    STATE.auth.set_session_cookie(resp, user, request)
+    return resp
+
+
+@app.get("/api/users")
+async def api_list_users(request: Request):
+    _require_admin(request)
+    return {"users": await asyncio.to_thread(STATE.db.list_users)}
+
+
+@app.post("/api/users", status_code=201)
+async def api_create_user(req: CreateUserRequest, request: Request):
+    _require_admin(request)
+    uname = req.username.strip()
+    if not _USERNAME_RE.match(uname):
+        raise HTTPException(400, "Username must be 2-64 characters (letters, numbers, _, ., @, -)")
+    try:
+        user = await asyncio.to_thread(
+            STATE.db.create_user, uname, email=req.email, password=req.password, auth_provider="local", role=req.role
+        )
+    except sqlite3.IntegrityError as exc:
+        raise HTTPException(409, "Username already exists") from exc
+    return {"user": user}
+
+
+@app.patch("/api/users/{user_id}")
+async def api_update_user(user_id: int, req: UpdateUserRequest, request: Request):
+    _require_admin(request)
+    existing = await asyncio.to_thread(STATE.db.get_user, user_id)
+    if existing is None:
+        raise HTTPException(404, "User not found")
+    if existing["role"] == "admin" and existing["is_active"]:
+        demoting = req.role is not None and req.role != "admin"
+        disabling = req.is_active is False
+        if (demoting or disabling) and await asyncio.to_thread(STATE.db.count_active_admins) <= 1:
+            raise HTTPException(400, "Cannot disable or demote the last active administrator")
+    if req.password is not None and existing["auth_provider"] != "local":
+        raise HTTPException(400, "Passwords can only be set on local user accounts")
+    updated = await asyncio.to_thread(
+        STATE.db.update_user, user_id, role=req.role, is_active=req.is_active, password=req.password, email=req.email
+    )
+    return {"user": updated}
+
+
+@app.delete("/api/users/{user_id}")
+async def api_delete_user(user_id: int, request: Request):
+    actor = _require_admin(request)
+    existing = await asyncio.to_thread(STATE.db.get_user, user_id)
+    if existing is None:
+        raise HTTPException(404, "User not found")
+    if actor and actor.get("id") == user_id:
+        raise HTTPException(400, "Cannot delete your own currently logged-in account")
+    if existing["role"] == "admin" and existing["is_active"]:
+        if await asyncio.to_thread(STATE.db.count_active_admins) <= 1:
+            raise HTTPException(400, "Cannot delete the last active administrator")
+    await asyncio.to_thread(STATE.db.delete_user, user_id)
+    return {"ok": True}
+
+
+@app.post("/api/auth/password")
+async def api_change_password(req: ChangePasswordRequest, request: Request):
+    cfg = STATE.auth.config()
+    if not cfg.auth_enabled:
+        raise HTTPException(400, "Authentication is currently disabled")
+    actor = getattr(request.state, "user", None)
+    if actor is None or actor.get("is_token"):
+        raise HTTPException(401, "Local user session required")
+    if actor.get("auth_provider") != "local":
+        raise HTTPException(400, "Okta SSO accounts manage passwords in Okta")
+    row = await asyncio.to_thread(STATE.db.get_user_with_hash, str(actor["username"]), "local")
+    if row is None or not verify_password(req.current_password, row.get("password_hash")):
+        raise HTTPException(400, "Current password is incorrect")
+    await asyncio.to_thread(STATE.db.update_user, int(actor["id"]), password=req.new_password)
+    return {"ok": True}
 
 
 if __name__ == "__main__":

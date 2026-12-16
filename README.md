@@ -133,6 +133,16 @@ RFC1918/local addresses, protected inventory, the configured firewall, device-ma
 
 Back up the complete AppData directory before upgrading. Existing saved assets, labels, credentials, and settings are preserved. See [UPGRADE.md](./UPGRADE.md) for migration precautions and [GUIDE.md](./GUIDE.md) for the full configuration/API reference.
 
+## Optional Authentication (Local Accounts or Okta OIDC)
+
+Authentication is disabled by default (`AUTH_MODE=none`) for frictionless local deployments behind a trusted LAN or reverse proxy. Set any of the optional environment variables below to protect dashboard views and REST API endpoints:
+
+- `AUTH_MODE`: `none` (default), `local`, or `okta` (auto-detects `local` when `ADMIN_USERNAME`/`ADMIN_PASSWORD` are set, or `okta` when `OKTA_ISSUER`/`OKTA_CLIENT_ID` are set).
+- `SESSION_SECRET`: Secret for signing `HttpOnly`, `SameSite=Lax` session cookies (if unset, a random secret is automatically persisted to `/app/data/.session_secret`).
+- `ADMIN_USERNAME` / `ADMIN_PASSWORD`: Optional bootstrap local admin credentials hashed with Argon2id/scrypt on startup. When `AUTH_MODE=local` and these are omitted, the first visit opens an interactive `/setup` screen to create your admin account.
+- `APP_API_TOKEN`: Optional static Bearer / `X-API-Token` secret for scripts or webhooks when authentication is enabled.
+- `OKTA_ISSUER`, `OKTA_CLIENT_ID`, `OKTA_CLIENT_SECRET`, `OKTA_REDIRECT_URI`, `OKTA_ALLOWED_GROUPS`: Optional Okta OIDC SSO with Authorization Code + PKCE (never called unless Okta is configured).
+
 ## Maintainer & Support
 
 - Website: [Cybertek Dynamics LLC](https://cybertekdynamics.com)

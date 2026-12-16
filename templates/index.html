@@ -115,7 +115,7 @@ button.status:disabled{cursor:default;opacity:.65}
 .workspace-title{display:flex;align-items:center;gap:10px}
 .workspace-title h1{font-size:14px;font-weight:600;letter-spacing:.02em}
 .workspace-title .eyebrow{color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.1em}
-.dashboard-grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:stretch}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1fr) var(--chat-w,310px);gap:14px;align-items:stretch}
 .workspace-main{display:grid;gap:14px;min-width:0;align-content:start}
 .skip-link{position:fixed;top:-60px;left:12px;z-index:100;padding:8px 14px;background:var(--panel);border:1px solid var(--acc);border-radius:5px}
 .skip-link:focus{top:8px}
@@ -420,6 +420,9 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
 
 /* ---------- chat ---------- */
 .chat{position:sticky;top:76px;display:flex;flex-direction:column;height:calc(100vh - 96px);height:calc(100dvh - 96px);min-height:520px;scroll-margin-top:76px;overflow:hidden}
+.chat-resizer{position:absolute;left:0;top:0;bottom:0;width:6px;cursor:ew-resize;z-index:5;background:transparent;transition:background .15s}
+.chat-resizer:hover,.chat-resizer.dragging{background:rgba(56,189,248,.35)}
+.chat-head-actions{display:flex;align-items:center;gap:4px}
 .chat .panel-head{align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
 .chat .panel-head h2{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#f1f5f9;display:flex;align-items:center;gap:7px}
 .chat .panel-head h2 .ico{margin-right:0;color:var(--acc);width:16px;height:16px}
@@ -523,8 +526,10 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
 .drawer .empty h3{display:block}
 .settings-drawer{width:min(940px,100vw)}
 .settings-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.settings-tab-desc{margin:0 0 12px;padding:9px 12px;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px;background:var(--panel-2);color:var(--tx);font-size:12.5px}
 .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.settings-grid label{display:grid;gap:5px}
+.settings-grid label{display:grid;gap:4px;align-content:start}
+.field-hint{display:block;color:var(--mut);font-size:11px;line-height:1.35;font-weight:400}
 .settings-grid .check{display:flex}
 .rules-list{display:grid;gap:10px}
 .rule-item{border:1px solid var(--line);border-radius:9px;padding:12px;overflow-wrap:anywhere}
@@ -558,6 +563,9 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
 .fw-stat.auto .n{color:#d8c9ff}
 .fw-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .fw-bar .grow{flex:1}
+.fw-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fw-filters .search{flex:1;min-width:200px}
+.fw-filters .field{min-width:165px}
 .fwbox .seg button{display:inline-flex;align-items:center;gap:7px}
 .fwbox .seg .n{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
 .fw-policy{margin-top:-4px}
@@ -648,22 +656,24 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
 .map-head-actions .btn{padding:4px 7px}
 .map-layout{display:grid}
 .map-frame{position:relative;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,rgba(28,63,98,.35),transparent 68%),#0b1220}
-.map-svg{display:block;width:100%;height:clamp(250px,36vh,360px);touch-action:none;cursor:grab}
-.page[data-view=map] .map-svg{height:clamp(340px,60vh,700px)}
+.map-svg{display:block;width:100%;height:clamp(280px,40vh,420px);touch-action:none;cursor:grab}
+.page[data-view=map] .dashboard-grid{grid-template-columns:minmax(0,1fr)}
+.page[data-view=map] #chat{display:none}
+.page[data-view=map] .map-svg{height:clamp(520px,76vh,960px)}
 .map-svg:active{cursor:grabbing}
 .map-grid{fill:none;stroke:rgba(148,163,184,.06);stroke-width:.6;vector-effect:non-scaling-stroke}
 .map-country{fill:#243447;stroke:#394f69;stroke-width:.45;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .12s}
 .map-country:hover,.map-country:focus{fill:#334c66;outline:none;stroke:var(--acc);stroke-width:1}
 .map-state{fill:none;stroke:rgba(148,163,184,.26);stroke-width:.55;vector-effect:non-scaling-stroke;pointer-events:none}
-.map-flow{fill:none;stroke:#38bdf8;stroke-width:1.25;opacity:.28;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px rgba(56,189,248,.45));transition:opacity .12s,stroke-width .12s}
-.map-flow.map-flow-crit{stroke:#ef4444;stroke-dasharray:4 3.5;opacity:.42;filter:drop-shadow(0 0 4px rgba(239,68,68,.45))}
+.map-flow{fill:none;stroke:#38bdf8;stroke-width:1.25;opacity:.28;vector-effect:non-scaling-stroke;transition:opacity .12s,stroke-width .12s}
+.map-flow.map-flow-crit{stroke:#ef4444;stroke-dasharray:4 3.5;opacity:.42}
 .map-spoke{stroke:rgba(148,163,184,.45);stroke-width:.9;vector-effect:non-scaling-stroke;pointer-events:none}
 .map-halo{pointer-events:none;transition:opacity .12s}
-.map-node{stroke:#e0f2fe;stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer;filter:drop-shadow(0 0 4px rgba(56,189,248,.8));transition:opacity .12s}
-.map-node.crit{stroke:#fecaca;filter:drop-shadow(0 0 5px rgba(239,68,68,.85))}
+.map-node{stroke:#e0f2fe;stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer;transition:opacity .12s}
+.map-node.crit{stroke:#fecaca}
 .map-node:focus{outline:none;stroke:#fff;stroke-width:2.5}
 .map-cluster{cursor:pointer;transition:opacity .12s}
-.map-cluster circle{stroke:#e0f2fe;stroke-width:1.3;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px rgba(56,189,248,.55))}
+.map-cluster circle{stroke:#e0f2fe;stroke-width:1.3;vector-effect:non-scaling-stroke}
 .map-cluster text{fill:#fff;font:700 9px/1 var(--font);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .map-cluster:hover circle{stroke:#fff;stroke-width:2}
 .map-city-lbl{fill:#cbd5e1;font:600 9px/1 var(--font);pointer-events:none;text-shadow:0 1px 3px #000}
@@ -803,6 +813,7 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
     <button class="status" id="st-opnsense" type="button" data-act="opnsense-ping" data-state="unknown" title="Checking the firewall API connection... Click to test it now."><svg class="ico" aria-hidden="true"><use href="#i-firewall"/></svg><span class="k"><span data-fw-label>Firewall</span>:</span><span class="v">checking...</span></button>
     <span class="status" id="st-syslog" data-state="unknown" title="Syslog collector"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg><span class="k">Suricata Ingest:</span><span class="v">{{ boot['syslog_port'] }}/UDP</span></span>
     <span class="live" id="live" data-state="connecting" role="status"><svg class="ico" aria-hidden="true"><use href="#i-check-circle"/></svg><span class="k">System:</span><span class="v">connecting...</span></span>
+    <span class="status" id="auth-user-pill" hidden><span class="k" id="auth-user-name">User</span><button type="button" class="btn btn-sm btn-ghost" data-act="logout" title="Sign out">Logout</button></span>
   </div>
 </header>
 
@@ -876,6 +887,11 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
     <svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>
     <span id="stale-text"></span>
     <button type="button" class="toast-x" data-act="dismiss-stale" aria-label="Dismiss this warning" title="Dismiss">&times;</button>
+  </div>
+  <div class="stale-banner" id="refresh-paused-banner" role="status" hidden>
+    <svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>
+    <span id="refresh-paused-text">Auto-refresh is temporarily paused while inspecting an event.</span>
+    <button type="button" class="btn btn-sm btn-primary" data-act="resume-refresh">Resume auto-refresh</button>
   </div>
   <div class="map-filter-chip sub" id="map-filter-chip" hidden></div>
   <section class="kpis" id="overview-metrics" data-views="dashboard" aria-label="Key metrics">
@@ -1093,6 +1109,22 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
           <button type="button" class="btn btn-sm btn-ghost" data-act="blocks-refresh"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</button>
           <button type="button" class="btn btn-sm btn-ban" data-act="block-new"><svg class="ico" aria-hidden="true"><use href="#i-ban"/></svg>Block an IP</button>
         </div>
+        <div class="fw-filters" aria-label="Filter and sort firewall blocks">
+          <div class="search">
+            <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="field" id="fw-search" type="search" maxlength="160" autocomplete="off" spellcheck="false"
+                   placeholder="Search IP, MAC, #event ID, or reason..." aria-label="Search firewall blocks by IP, MAC, event ID, or reason">
+          </div>
+          <label class="sr-only" for="fw-sort">Sort blocked IPs</label>
+          <select class="field" id="fw-sort" aria-label="Sort blocked IPs">
+            <option value="newest">Sort: Newest blocked</option>
+            <option value="ip_asc">Sort: IP ascending</option>
+            <option value="ip_desc">Sort: IP descending</option>
+            <option value="severity">Sort: Severity (Critical first)</option>
+            <option value="expiring">Sort: Expiring soonest</option>
+          </select>
+          <button type="button" class="btn btn-sm btn-ghost" id="fw-clear-filter" data-act="fw-clear-filter" hidden>Clear</button>
+        </div>
         <p class="sub fw-policy" id="fw-policy"></p>
         <p class="fw-err" id="fw-err" role="alert" hidden></p>
         <div id="fw-panel-active">
@@ -1200,11 +1232,17 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
   </div>
 
     <aside class="panel chat" id="chat" aria-labelledby="chat-title">
+      <div class="chat-resizer" id="chat-resizer" title="Drag to resize Copilot width" aria-hidden="true"></div>
       <div class="panel-head">
         <h2 id="chat-title"><svg class="ico" aria-hidden="true"><use href="#i-bot"/></svg>Ollama AI SOC Copilot</h2>
-        <button class="btn btn-sm btn-ghost" id="btn-clear" type="button" data-act="clear-chat" title="Clear this conversation" aria-label="Clear this conversation">
-          <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>
-        </button>
+        <div class="chat-head-actions">
+          <button class="btn btn-sm btn-ghost" id="btn-chat-width" type="button" data-act="chat-width" title="Toggle Copilot pane width (Narrow / Wide)" aria-label="Toggle Copilot pane width">
+            <svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="btn btn-sm btn-ghost" id="btn-clear" type="button" data-act="clear-chat" title="Clear this conversation" aria-label="Clear this conversation">
+            <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>
+          </button>
+        </div>
       </div>
       <div class="chat-ctx" id="chat-ctx"></div>
       <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions text"></div>
@@ -1246,6 +1284,7 @@ details.raw pre{margin:8px 0 0;padding:10px 12px;max-height:260px;overflow:auto;
     <button class="btn btn-sm" type="button" data-act="settings-tab" data-tab="inventory">Asset Inventory &amp; Subnets</button>
     <button class="btn btn-sm" type="button" data-act="settings-tab" data-tab="integrations">Firewall and Notifications</button>
     <button class="btn btn-sm" type="button" data-act="settings-tab" data-tab="operations">Monitoring &amp; Storage</button>
+    <button class="btn btn-sm" type="button" data-act="settings-tab" data-tab="users">Security &amp; Users</button>
   </nav>
   <div class="drawer-body">
     <p id="settings-error" class="err-msg" role="alert" hidden></p>
@@ -1762,6 +1801,9 @@ async function api(path, { method = 'GET', body, signal } = {}) {
   if (text) {
     try { data = JSON.parse(text); } catch (_) { data = null; }
   }
+  if (res.status === 401 && BOOT.auth && BOOT.auth.auth_enabled && path !== '/api/auth/status') {
+    if (location && location.href) location.href = '/login';
+  }
   if (!res.ok) throw new ApiError(detailOf(data, text, res), res.status);
   return data;
 }
@@ -1896,12 +1938,27 @@ function renderMap() {
   if (!data) return;
   const inv = 1 / S.map.scale;
   $('#map-zoom-level').textContent = S.map.scale.toFixed(1) + '\u00d7';
-  const shapes = topoLines(S.map.topology, 'countries');
-  const countryPaths = shapes.map(shape => '<path class="map-country" d="' + shape.d + '" data-map-country="' + esc(shape.name)
-    + '" role="button" tabindex="0" aria-label="Filter by ' + esc(shape.name) + '"><title>Filter by ' + esc(shape.name) + '</title></path>').join('');
-  const statePaths = (S.map.scale >= 2.2 && S.map.statesTopology)
-    ? topoLines(S.map.statesTopology, 'states').map(s => '<path class="map-state" d="' + s.d + '"/>').join('')
-    : '';
+  if (!S.map._countryHtml || S.map._countryTopo !== S.map.topology) {
+    S.map._countryTopo = S.map.topology;
+    S.map._countryHtml = topoLines(S.map.topology, 'countries').map(shape => '<path class="map-country" d="' + shape.d + '" data-map-country="' + esc(shape.name)
+      + '" role="button" tabindex="0" aria-label="Filter by ' + esc(shape.name) + '"><title>Filter by ' + esc(shape.name) + '</title></path>').join('');
+  }
+  const countryPaths = S.map._countryHtml;
+  let statePaths = '';
+  if (S.map.scale >= 2.2 && S.map.statesTopology) {
+    if (!S.map._stateHtml || S.map._stateTopo !== S.map.statesTopology) {
+      S.map._stateTopo = S.map.statesTopology;
+      S.map._stateHtml = topoLines(S.map.statesTopology, 'states').map(s => '<path class="map-state" d="' + s.d + '"/>').join('');
+    }
+    statePaths = S.map._stateHtml;
+  }
+  const cull = S.map.scale > 1.15;
+  const pad = 80 * inv;
+  const vxMin = 500 - (500 + S.map.x) * inv - pad;
+  const vxMax = 500 + (500 - S.map.x) * inv + pad;
+  const vyMin = 250 - (250 + S.map.y) * inv - pad;
+  const vyMax = 250 + (250 - S.map.y) * inv + pad;
+  const inView = (px, py) => !cull || (px >= vxMin && px <= vxMax && py >= vyMin && py <= vyMax);
   const rawHome = data.home || (data.home_anchor && (Number(data.home_anchor.lat) !== 0 || Number(data.home_anchor.lon) !== 0) ? data.home_anchor : null);
   const hasHome = !!(rawHome && Number.isFinite(Number(rawHome.lat)) && Number.isFinite(Number(rawHome.lon)));
   const home = hasHome ? rawHome : null;
@@ -1965,6 +2022,7 @@ function renderMap() {
       const avgLat = group.reduce((s, o) => s + Number(o.src_lat), 0) / group.length;
       const avgLon = group.reduce((s, o) => s + Number(o.src_lon), 0) / group.length;
       const [cx, cy] = mapCoord(avgLon, avgLat);
+      if (!inView(cx, cy)) continue;
       const hasCrit = group.some(o => ['Critical', 'High'].includes(o.max_severity) && !o.is_blocked);
       const color = hasCrit ? '#ef4444' : group.every(o => o.is_blocked) ? '#64748b' : '#38bdf8';
       const r = Math.min(13, 7.5 + Math.sqrt(group.length) * 1.4) * inv;
@@ -1979,6 +2037,7 @@ function renderMap() {
     } else if (group.length > 1) {
       // Spiderfy overlapping IPs at the same city/coordinate so each pin can be clicked & traced.
       const [cx, cy] = mapCoord(group[0].src_lon, group[0].src_lat);
+      if (!inView(cx, cy)) continue;
       const ringR = (13 + Math.min(12, group.length * 1.4)) * inv;
       group.forEach((o, idx) => {
         const angle = (2 * Math.PI * idx) / group.length - Math.PI / 2;
@@ -1989,11 +2048,13 @@ function renderMap() {
       });
     } else {
       const [px, py] = mapCoord(group[0].src_lon, group[0].src_lat);
+      if (!inView(px, py)) continue;
       placedOrigins.push({ ...group[0], _x: px, _y: py });
     }
   }
 
-  const arcs = (S.map.arcs && home) ? placedOrigins.map(origin => {
+  const arcOrigins = placedOrigins.length > 150 ? placedOrigins.slice(0, 150) : placedOrigins;
+  const arcs = (S.map.arcs && home) ? arcOrigins.map(origin => {
     const x = origin._x, y = origin._y;
     const cx = (x + hx) / 2;
     const cy = Math.min(y,hy) - Math.min(95, Math.abs(x-hx) * .16 + 24);
@@ -2003,6 +2064,7 @@ function renderMap() {
       + ' ' + hx.toFixed(1) + ',' + hy.toFixed(1) + '"><title>' + esc(origin.src_ip + ' to ' + homeLabel + ' (' + origin.event_count + ' events)') + '</title></path>';
   }).join('') : '';
 
+  const showHalos = placedOrigins.length <= 200;
   const nodes = placedOrigins.filter(o => !o._ips).map(origin => {
     const x = origin._x, y = origin._y;
     const radius = Math.min(7.5, 2.8 + Math.sqrt(Number(origin.occurrence_sum) || 1) * 0.65) * inv;
@@ -2018,7 +2080,7 @@ function renderMap() {
       const ly = (y + 3 * inv).toFixed(1);
       labelSvg.push('<text class="map-city-lbl" x="' + lx + '" y="' + ly + '" transform="translate(' + lx + ' ' + ly + ') scale(' + inv.toFixed(4) + ') translate(' + (-lx) + ' ' + (-ly) + ')">' + esc(origin.city) + '</text>');
     }
-    return '<circle class="map-halo" data-halo-ip="' + esc(origin.src_ip) + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (radius * 2.1).toFixed(2) + '" fill="' + color + '" opacity="0.22"/>'
+    return (showHalos ? '<circle class="map-halo" data-halo-ip="' + esc(origin.src_ip) + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (radius * 2.1).toFixed(2) + '" fill="' + color + '" opacity="0.22"/>' : '')
       + '<circle class="map-node' + (crit ? ' crit' : '') + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + radius.toFixed(2) + '" fill="'
       + color + '" data-map-ip="' + esc(origin.src_ip) + '" data-tip="' + esc(tip) + '" role="button" tabindex="0" aria-label="'
       + esc(tip) + '"><title>' + esc(tip) + '</title></circle>';
@@ -2983,27 +3045,46 @@ function renderTelemetry() {
   }
 }
 
-async function jumpToLog(id) {
+async function jumpToLog(id, opts = {}) {
   let log = S.logs.find(row => Number(row.id) === id);
   if (!log) {
     try { log = await api('/api/logs/' + id); }
     catch (err) { toast('Could not load log #' + id + ': ' + err.message, 'err'); return; }
   }
+  if (opts.pauseRefresh && refreshDelay() > 0) {
+    S.pausedRefreshFrom = refreshSelect.value;
+    refreshSelect.value = '0';
+    schedule();
+    renderLive();
+    $('#refresh-paused-text').textContent = 'Auto-refresh is temporarily paused (was every ' + S.pausedRefreshFrom
+      + 's) while inspecting event #' + id + ' so new logs do not bury it.';
+    $('#refresh-paused-banner').hidden = false;
+    toast('Auto-refresh paused while inspecting event #' + id + '. Click "Resume auto-refresh" when ready.', 'info');
+  }
   setView('feed');
   S.grouped = false;
   S.filters.status = 'all';
   S.filters.scope = 'all';
-  S.filters.q = '#' + id;
+  S.filters.q = '';
   S.countryFilter = '';
-  S.logs = [log];
+  S.logs = [log, ...S.logs.filter(row => Number(row.id) !== id)].slice(0, MAX_FEED_ROWS);
   S.expanded.add(id);
-  $('#inp-search').value = S.filters.q;
+  $('#inp-search').value = '';
   syncControls();
   renderFeed();
   requestAnimationFrame(() => {
     const card = $('#feed-list [data-id="' + id + '"]');
     if (card) { card.scrollIntoView({behavior:motion(),block:'center'}); card.classList.add('fresh'); }
   });
+}
+function resumeRefresh() {
+  const target = (S.pausedRefreshFrom && S.pausedRefreshFrom !== '0') ? S.pausedRefreshFrom : '2';
+  S.pausedRefreshFrom = '';
+  refreshSelect.value = target;
+  $('#refresh-paused-banner').hidden = true;
+  schedule();
+  renderLive();
+  poll();
 }
 
 function renderInternalStrip() {
@@ -4090,6 +4171,44 @@ function fwRenderList(list, items, html, keyOf) {
   (again || $('#fw-box [data-act="fw-tab"][aria-pressed="true"]')).focus({ preventScroll: true });
 }
 
+function ipSortKey(ip) {
+  const s = String(ip || '').trim();
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(s)) {
+    return s.split('.').map(n => n.padStart(3, '0')).join('.');
+  }
+  return s.toLowerCase();
+}
+function filterAndSortBlocks(items) {
+  const q = String(S.blocks.q || '').trim().toLowerCase();
+  const sortBy = S.blocks.sort || 'newest';
+  let out = items;
+  if (q) {
+    const idMatch = q.match(/^(?:#|id\s*:\s*)(\d+)$/);
+    const macNorm = /^[0-9a-f]{2}(?:[:-][0-9a-f]{2}){2,5}$/.test(q) ? q.replace(/-/g, ':') : '';
+    out = items.filter(item => {
+      if (idMatch) {
+        const targetId = idMatch[1];
+        if (String(item.log_id || '') === targetId) return true;
+        return new RegExp('(?:#|\\bid[:\\s]+)' + targetId + '\\b', 'i').test(String(item.reason || ''));
+      }
+      const hay = [item.ip, item.reason, item.severity, item.status, item.mac, item.log_id ? '#' + item.log_id : '']
+        .filter(Boolean).join(' ').toLowerCase();
+      if (macNorm && hay.replace(/-/g, ':').includes(macNorm)) return true;
+      return hay.includes(q);
+    });
+  }
+  if (sortBy === 'ip_asc') return out.slice().sort((a, b) => ipSortKey(a.ip).localeCompare(ipSortKey(b.ip)));
+  if (sortBy === 'ip_desc') return out.slice().sort((a, b) => ipSortKey(b.ip).localeCompare(ipSortKey(a.ip)));
+  if (sortBy === 'severity') {
+    const rank = { Critical: 0, High: 1, Medium: 2, Low: 3, Info: 4 };
+    return out.slice().sort((a, b) => (rank[a.severity] ?? 9) - (rank[b.severity] ?? 9));
+  }
+  if (sortBy === 'expiring') {
+    return out.slice().sort((a, b) => (Date.parse(a.expires_at) || Infinity) - (Date.parse(b.expires_at) || Infinity));
+  }
+  return out;
+}
+
 function renderFwBox() {
   const B = S.blocks;
   const on = BOOT.firewall_configured === true;
@@ -4124,16 +4243,20 @@ function renderFwBox() {
   for (const btn of $$('#fw-box [data-act="fw-tab"]')) btn.setAttribute('aria-pressed', String(btn.dataset.tab === tab));
   $('#fw-panel-active').hidden = tab !== 'active';
   $('#fw-panel-history').hidden = tab !== 'history';
+  const filteredActive = filterAndSortBlocks(B.list);
+  const filteredHistory = filterAndSortBlocks(B.history);
+  const hasFilter = Boolean(String(B.q || '').trim() || (B.sort && B.sort !== 'newest'));
+  $('#fw-clear-filter').hidden = !hasFilter;
   const loading = '<b>Loading\u2026</b>';
   const activeEmpty = $('#fw-active-empty');
-  activeEmpty.hidden = active > 0 || (!B.loaded && !!B.error);
-  activeEmpty.innerHTML = B.loaded ? 'Nothing is blocked on ' + esc(firewallLabel()) + ' right now.' : loading;
+  activeEmpty.hidden = filteredActive.length > 0 || (!B.loaded && !!B.error);
+  activeEmpty.innerHTML = !B.loaded ? loading : (active > 0 ? 'No active blocks match this filter.' : 'Nothing is blocked on ' + esc(firewallLabel()) + ' right now.');
   const historyEmpty = $('#fw-history-empty');
-  historyEmpty.hidden = B.history.length > 0 || (!B.loaded && !!B.error);
-  historyEmpty.innerHTML = B.loaded ? 'No expired or unblocked blocks yet. Blocks move here once they are lifted.' : loading;
-  fwRenderList($('#fw-active-list'), B.list, (b) => blockItemHTML(b, true),
+  historyEmpty.hidden = filteredHistory.length > 0 || (!B.loaded && !!B.error);
+  historyEmpty.innerHTML = !B.loaded ? loading : (B.history.length > 0 ? 'No block history entries match this filter.' : 'No expired or unblocked blocks yet. Blocks move here once they are lifted.');
+  fwRenderList($('#fw-active-list'), filteredActive, (b) => blockItemHTML(b, true),
     (b) => [b.ip, b.reason, b.severity, b.auto_blocked, b.blocked_at, b.expires_at, S.blocking.has(b.ip)]);
-  fwRenderList($('#fw-history-list'), B.history, fwHistoryHTML,
+  fwRenderList($('#fw-history-list'), filteredHistory, fwHistoryHTML,
     (h) => [h.id, h.ip, h.status, h.reason, h.severity, h.auto_blocked, h.blocked_at, h.ended_at]);
   renderSparklines();
 }
@@ -5021,17 +5144,53 @@ async function copyMsg(mid, btn) {
 // ---------------------------------------------------------------------------------------
 // events + startup
 // ---------------------------------------------------------------------------------------
-const RULES = {tab: 'mutes', settings: {}, configured: {}, mutes: [], labels: [], inventory: [], sources: []};
-function ruleField(label, name, value = '', type = 'text', extra = '') {
-  return '<label>' + esc(label) + '<input class="field" name="' + esc(name) + '" type="' + type
-    + '" value="' + esc(value == null ? '' : value) + '" ' + extra + '></label>';
+const RULES = {tab: 'mutes', settings: {}, configured: {}, mutes: [], labels: [], inventory: [], sources: [], users: []};
+const SETTINGS_TAB_DESC = {
+  mutes: 'Silence noisy or expected syslog messages by application and summary pattern without deleting historical logs.',
+  labels: 'Override the detected device badge and category for specific syslog senders, applications, or source IPs.',
+  inventory: 'Map internal IPs and CIDR subnets to friendly names, VLANs, and roles, and mark critical hosts as protected from blocking.',
+  integrations: 'View container-managed Firewall status, configure alert webhooks (ntfy, Discord, Home Assistant), and set MaxMind GeoIP / Home Lab map coordinates.',
+  operations: 'Tune alert grouping windows, log retention policies, external threat-intel feeds, and heartbeat monitoring for quiet hosts.',
+  users: 'Manage authentication status, local administrator/viewer accounts, and account passwords.',
+};
+const SETTINGS_HINTS = {
+  webhook_type: 'Notification format: ntfy, Discord, Home Assistant, or generic JSON',
+  webhook_url: 'Full HTTP(S) webhook or ntfy topic URL (e.g. https://ntfy.sh/my-soc-alerts)',
+  auth_token: 'Optional Bearer token sent in the Authorization header',
+  min_severity: 'Minimum AI severity required to trigger a push notification',
+  notify_on_autoblock: 'Send a notification whenever an IP is automatically blocked',
+  notify_on_heartbeat: 'Send a notification when a monitored host stops sending logs',
+  maxmind_account_id: 'Numeric MaxMind account ID for GeoLite2 downloads (e.g. 123456)',
+  maxmind_license_key: 'MaxMind license key used to download GeoLite2-City and GeoLite2-ASN',
+  home_lat: 'Decimal latitude for your Home Lab map pin (-90 to 90, e.g. 41.8781)',
+  home_lon: 'Decimal longitude for your Home Lab map pin (-180 to 180, e.g. -87.6298)',
+  home_label: 'Display label shown on your Home Lab map pin (e.g. Home Firewall)',
+  dedup_window_seconds: 'Seconds to group identical repeated events into one card (e.g. 300)',
+  digest_hour: 'Local container hour (0-23) to generate the daily digest (-1 disables)',
+  digest_push: 'Push the daily security digest to your configured notification webhook',
+  raw_low_retention_days: 'Number of days to keep raw, Info, and Low severity logs (e.g. 14)',
+  resolved_retention_days: 'Number of days to keep findings marked as resolved (e.g. 30)',
+  critical_retention_days: 'Number of days to keep Critical and open high-priority findings (e.g. 90)',
+  threat_feed_urls: 'Public plain-text IP or CIDR blocklist URLs, one per line',
+};
+function ruleField(label, name, value = '', type = 'text', extra = '', hint = '') {
+  const tip = hint ? ' title="' + esc(hint) + '"' : '';
+  return '<label' + tip + '><span>' + esc(label) + '</span>'
+    + (hint ? '<small class="field-hint">' + esc(hint) + '</small>' : '')
+    + '<input class="field" name="' + esc(name) + '" type="' + type
+    + '" value="' + esc(value == null ? '' : value) + '" ' + extra + tip + '></label>';
 }
-function ruleCheck(label, name, checked, extra = '') {
-  return '<label class="check"><input type="checkbox" name="' + esc(name) + '"'
-    + (checked ? ' checked' : '') + ' ' + extra + '> ' + esc(label) + '</label>';
+function ruleCheck(label, name, checked, extra = '', hint = '') {
+  const tip = hint ? ' title="' + esc(hint) + '"' : '';
+  return '<label class="check"' + tip + '><input type="checkbox" name="' + esc(name) + '"'
+    + (checked ? ' checked' : '') + ' ' + extra + '><span>' + esc(label)
+    + (hint ? '<small class="field-hint">' + esc(hint) + '</small>' : '') + '</span></label>';
 }
-function ruleSelect(label, name, selected, options, extra = '') {
-  return '<label>' + esc(label) + '<select class="field" name="' + esc(name) + '" ' + extra + '>'
+function ruleSelect(label, name, selected, options, extra = '', hint = '') {
+  const tip = hint ? ' title="' + esc(hint) + '"' : '';
+  return '<label' + tip + '><span>' + esc(label) + '</span>'
+    + (hint ? '<small class="field-hint">' + esc(hint) + '</small>' : '')
+    + '<select class="field" name="' + esc(name) + '" ' + extra + tip + '>'
     + options.map(v => '<option value="' + esc(v) + '"' + (v === selected ? ' selected' : '') + '>'
       + esc(v || 'Keep detected category') + '</option>').join('') + '</select></label>';
 }
@@ -5054,12 +5213,15 @@ async function featureWork(button, work) {
   } finally { if (button) button.disabled = false; }
 }
 async function loadRules() {
-  const [config, mutes, labels, inventory, sources] = await Promise.all([
+  const authInfo = BOOT.auth || {};
+  const isAdmin = !!(authInfo.auth_enabled && authInfo.user && authInfo.user.role === 'admin');
+  const [config, mutes, labels, inventory, sources, usersData] = await Promise.all([
     api('/api/settings'), api('/api/rules/suppressions'), api('/api/rules/labels'),
-    api('/api/inventory'), api('/api/monitored-sources')
+    api('/api/inventory'), api('/api/monitored-sources'),
+    isAdmin ? api('/api/users').catch(() => ({users: []})) : Promise.resolve({users: []}),
   ]);
   Object.assign(RULES, {settings: config.settings, configured: config.configured, mutes: mutes.rules,
-    labels: labels.rules, inventory: inventory.assets, sources: sources.sources});
+    labels: labels.rules, inventory: inventory.assets, sources: sources.sources, users: usersData.users || []});
   renderRules();
 }
 function openRules() {
@@ -5069,25 +5231,29 @@ function openRules() {
 }
 function settingsField(key, label, options) {
   const value = RULES.settings[key];
+  const hint = SETTINGS_HINTS[key] || '';
   const extra = 'data-setting="' + key + '"';
-  if (options) return ruleSelect(label, key, value, options, extra);
-  if (typeof value === 'boolean') return ruleCheck(label, key, value, extra);
-  if (Array.isArray(value)) return '<label>' + esc(label) + '<textarea class="field" name="' + key + '" '
+  if (options) return ruleSelect(label, key, value, options, extra, hint);
+  if (typeof value === 'boolean') return ruleCheck(label, key, value, extra, hint);
+  if (Array.isArray(value)) return '<label' + (hint ? ' title="' + esc(hint) + '"' : '') + '><span>' + esc(label) + '</span>'
+    + (hint ? '<small class="field-hint">' + esc(hint) + '</small>' : '')
+    + '<textarea class="field" name="' + key + '" '
     + extra + ' placeholder="One http(s) URL per line">' + esc(value.join('\n')) + '</textarea></label>';
   const secret = Object.hasOwn(RULES.configured, key);
   return ruleField(label, key, value, secret ? 'password' : typeof value === 'number' ? 'number' : 'text',
     extra + (['home_lat','home_lon'].includes(key) ? ' step="any"' : '')
-      + (secret ? ' autocomplete="new-password" placeholder="' + (RULES.configured[key] ? 'Saved; leave blank to keep' : 'Not configured') + '"' : ''));
+      + (secret ? ' autocomplete="new-password" placeholder="' + (RULES.configured[key] ? 'Saved; leave blank to keep' : 'Not configured') + '"' : ''), hint);
 }
 function renderRules() {
   $$('#settings-dlg [data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === RULES.tab)));
+  const tabIntro = '<p class="settings-tab-desc">' + esc(SETTINGS_TAB_DESC[RULES.tab] || '') + '</p>';
   let html = '';
   if (RULES.tab === 'mutes') {
-    html = '<p class="sub">Matches summaries case-insensitively; * is a wildcard. Disabled or expired rules restore prior verdicts.</p>'
+    html = tabIntro + '<p class="sub">Matches summaries case-insensitively; * is a wildcard. Disabled or expired rules restore prior verdicts.</p>'
       + '<form data-feature-form="mute"><h3>Create suppression</h3><div class="settings-grid">'
-      + ruleField('Application (* for any)', 'app_name', '*', 'text', 'required maxlength="64"')
-      + ruleField('Summary pattern', 'pattern', '', 'text', 'required maxlength="300"')
-      + ruleField('Expires (local time, optional)', 'expires_at', '', 'datetime-local') + '</div>'
+      + ruleField('Application (* for any)', 'app_name', '*', 'text', 'required maxlength="64" placeholder="e.g. sshd or *"', 'Process or app name from logs (use * to match any app)')
+      + ruleField('Summary pattern', 'pattern', '', 'text', 'required maxlength="300" placeholder="e.g. *Connection closed by*"', 'Case-insensitive text to match; use * as wildcard')
+      + ruleField('Expires (local time, optional)', 'expires_at', '', 'datetime-local', '', 'Optional date/time when this mute automatically expires') + '</div>'
       + '<button class="btn btn-primary" type="submit">Create mute</button></form><div class="rules-list">'
       + RULES.mutes.map(r => '<div class="rule-item"><b>' + esc(r.app_name || '(no app)') + '</b>: <code>' + esc(r.pattern)
         + '</code><p class="sub">' + (r.enabled ? 'Enabled' : 'Disabled') + ' \u00b7 ' + Number(r.muted_logs) + ' muted logs'
@@ -5095,36 +5261,38 @@ function renderRules() {
         + featureButton(r.enabled ? 'Disable' : 'Enable', 'mute-toggle', r.id)
         + featureButton('Delete', 'mute-delete', r.id) + '</div>'
         + '<form data-feature-form="mute-expiry" data-id="' + r.id + '">'
-        + ruleField('Expiration (blank = never)', 'expires_at', localInputTime(r.expires_at), 'datetime-local')
+        + ruleField('Expiration (blank = never)', 'expires_at', localInputTime(r.expires_at), 'datetime-local', '', 'Leave blank for a permanent suppression')
         + '<button class="btn btn-sm" type="submit">Save expiration</button></form></div>').join('') + '</div>';
   } else if (RULES.tab === 'labels') {
-    html = '<p class="sub">Newest enabled matching rule wins. Source IP means the syslog sender, not a traffic endpoint. '
+    html = tabIntro + '<p class="sub">Newest enabled matching rule wins. Source IP means the syslog sender, not a traffic endpoint. '
       + 'Category changes apply to new logs; authentication failures retain their auth category.</p>'
       + '<form data-feature-form="labels" id="label-rule-form"><h3>Device / label rule</h3><input type="hidden" name="id">'
-      + '<div class="settings-grid">' + ruleSelect('Match field', 'match_field', 'source_host', ['source_host','app_name','ip'])
-      + ruleField('Exact value', 'match_value', '', 'text', 'required maxlength="255"')
-      + ruleField('Badge label', 'label', '', 'text', 'required maxlength="100"')
-      + ruleSelect('Category', 'category', '', ['', ...Object.keys(CATEGORY_META)])
-      + ruleCheck('Enabled', 'enabled', true) + '</div><button class="btn btn-primary">Save label rule</button></form>'
+      + '<div class="settings-grid">' + ruleSelect('Match field', 'match_field', 'source_host', ['source_host','app_name','ip'], '', 'Which log attribute to match against')
+      + ruleField('Exact value', 'match_value', '', 'text', 'required maxlength="255" placeholder="e.g. pihole or 192.168.1.50"', 'Exact host, app name, or sender IP to match')
+      + ruleField('Badge label', 'label', '', 'text', 'required maxlength="100" placeholder="e.g. Pi-hole DNS"', 'Custom badge text shown on matching log cards')
+      + ruleSelect('Category', 'category', '', ['', ...Object.keys(CATEGORY_META)], '', 'Optional category override for matching new logs')
+      + ruleCheck('Enabled', 'enabled', true, '', 'Apply this rule to incoming logs') + '</div><button class="btn btn-primary">Save label rule</button></form>'
       + '<div class="rules-list">' + RULES.labels.map(r => '<div class="rule-item"><b>' + esc(r.label) + '</b> \u00b7 '
         + esc(r.match_field + ' = ' + r.match_value) + '<p class="sub">' + esc(r.category || 'Detected category')
         + ' \u00b7 ' + (r.enabled ? 'Enabled' : 'Disabled') + '</p><div class="toolbar">'
         + featureButton('Edit / toggle', 'label-edit', r.id) + featureButton('Delete', 'label-delete', r.id) + '</div></div>').join('') + '</div>';
   } else if (RULES.tab === 'inventory') {
-    html = '<p class="sub">Most-specific IP/subnet supplies the asset label. Any matching protected entry prevents blocking. '
+    html = tabIntro + '<p class="sub">Most-specific IP/subnet supplies the asset label. Any matching protected entry prevents blocking. '
       + 'Built-in private and local ranges cannot be made blockable. Protect any additional site-specific networks here.</p>'
       + '<form data-feature-form="inventory" id="inventory-rule-form"><h3>Asset / subnet</h3><input type="hidden" name="id">'
-      + '<div class="settings-grid">' + ruleField('IP or CIDR', 'ip_or_cidr', '', 'text', 'required')
-      + ruleField('Hostname', 'hostname') + ruleField('Friendly name', 'friendly_name', '', 'text', 'required')
-      + ruleField('VLAN tag', 'vlan_tag') + ruleField('Device role', 'device_role')
-      + ruleCheck('Protected from blocking', 'protected_from_block', true)
+      + '<div class="settings-grid">' + ruleField('IP or CIDR', 'ip_or_cidr', '', 'text', 'required placeholder="e.g. 192.168.1.10 or 10.0.20.0/24"', 'Single IPv4/IPv6 address or CIDR subnet')
+      + ruleField('Hostname', 'hostname', '', 'text', 'placeholder="e.g. nas.local"', 'Optional DNS or device hostname')
+      + ruleField('Friendly name', 'friendly_name', '', 'text', 'required placeholder="e.g. Unraid NAS"', 'Human-readable name shown on the map and alerts')
+      + ruleField('VLAN tag', 'vlan_tag', '', 'text', 'placeholder="e.g. VLAN 20"', 'Optional VLAN ID or network name')
+      + ruleField('Device role', 'device_role', '', 'text', 'placeholder="e.g. File Server"', 'Role of the host (server, router, camera, etc.)')
+      + ruleCheck('Protected from blocking', 'protected_from_block', true, '', 'Prevent auto-block and manual block actions on this target')
       + '</div><button class="btn btn-primary">Save asset</button></form><div class="rules-list">'
       + RULES.inventory.map(r => '<div class="rule-item"><b>' + esc(r.friendly_name) + '</b> \u00b7 <code>' + esc(r.ip_or_cidr)
         + '</code><p class="sub">' + esc([r.hostname, r.vlan_tag, r.device_role, r.protected_from_block ? 'Protected' : 'Not protected'].filter(Boolean).join(' \u00b7 '))
         + '</p><div class="toolbar">' + featureButton('Edit', 'inventory-edit', r.id) + featureButton('Delete', 'inventory-delete', r.id)
         + '</div></div>').join('') + '</div>';
   } else if (RULES.tab === 'integrations') {
-    html = '<h3>Firewall</h3><p class="sub">Secrets stay on the server. Firewall connection and auto-blocking settings '
+    html = tabIntro + '<h3>Firewall</h3><p class="sub">Secrets stay on the server. Firewall connection and auto-blocking settings '
       + '(<code>FIREWALL_PROVIDER</code>, <code>FIREWALL_URL</code>, <code>FIREWALL_API_KEY</code>, <code>FIREWALL_API_SECRET</code>, '
       + '<code>FIREWALL_BLOCK_TARGET</code>, <code>FIREWALL_VERIFY_SSL</code>, <code>AUTO_BLOCK_*</code>) are configured in your Docker / Unraid container settings. '
       + 'Use <b>Firewall test connection</b> below or click the Firewall pill in the top bar anytime to test connectivity.</p>'
@@ -5142,8 +5310,8 @@ function renderRules() {
       + '</div><button class="btn btn-primary">Save integrations</button></form><div class="toolbar">'
       + featureButton('Firewall test connection','test-firewall') + featureButton('Test notification','test-notification')
       + featureButton('Disable notifications (clear URL)','clear-webhook') + '</div>';
-  } else {
-    html = '<form data-feature-form="settings"><h3>Grouping, feeds and retention</h3><div class="settings-grid">'
+  } else if (RULES.tab === 'operations') {
+    html = tabIntro + '<form data-feature-form="settings"><h3>Grouping, feeds and retention</h3><div class="settings-grid">'
       + settingsField('dedup_window_seconds','Sliding window (seconds)')
       + settingsField('digest_hour','Digest local hour (0-23; -1 disables)')
       + settingsField('digest_push','Push daily digest')
@@ -5160,10 +5328,46 @@ function renderRules() {
       + RULES.sources.map(s => '<form class="rule-item" data-feature-form="source" data-id="' + esc(s.source_key) + '">'
         + '<b>' + esc(s.source_key) + '</b><p class="sub">Last seen: ' + esc(s.last_seen)
         + (s.alerted ? ' \u00b7 Heartbeat missed' : '') + '</p><div class="settings-grid">'
-        + ruleField('Display name','display_name',s.display_name,'text','required')
-        + ruleField('Expected interval (seconds)','expected_interval_sec',s.expected_interval_sec,'number','min="60" max="2592000" required')
-        + ruleCheck('Monitoring enabled','enabled',s.enabled) + '</div><button class="btn btn-sm">Save source</button></form>').join('')
+        + ruleField('Display name','display_name',s.display_name,'text','required','Friendly name for this monitored log source')
+        + ruleField('Expected interval (seconds)','expected_interval_sec',s.expected_interval_sec,'number','min="60" max="2592000" required','Alert if no logs arrive within this many seconds (min 60)')
+        + ruleCheck('Monitoring enabled','enabled',s.enabled,'','Enable missed-heartbeat alerts for this source') + '</div><button class="btn btn-sm">Save source</button></form>').join('')
       + (RULES.sources.length ? '' : '<p class="sub">No observed sources yet.</p>') + '</div>';
+  } else {
+    const auth = BOOT.auth || {};
+    const me = auth.user;
+    const isAdmin = !!(auth.auth_enabled && me && me.role === 'admin');
+    if (!auth.auth_enabled) {
+      html = tabIntro + '<h3>Authentication Disabled</h3><p class="sub">Authentication is currently disabled (<code>AUTH_MODE=none</code>). '
+        + 'To enable login protection, set <code>AUTH_MODE=local</code> (built-in accounts) or <code>AUTH_MODE=okta</code> (Okta OIDC SSO) in your Docker / Unraid environment variables.</p>';
+    } else {
+      html = tabIntro + '<p class="sub">Active mode: <b>' + esc(auth.auth_mode || 'local') + '</b>'
+        + (auth.okta_enabled ? ' \u00b7 Okta SSO enabled' : '')
+        + (me ? ' \u00b7 Signed in as <b>' + esc(me.username) + '</b> (' + esc(me.role) + ')' : '') + '</p>';
+      if (me && me.auth_provider === 'local') {
+        html += '<form data-feature-form="change-password"><h3>Change Your Password</h3><div class="settings-grid">'
+          + ruleField('Current password', 'current_password', '', 'password', 'required autocomplete="current-password"', 'Enter your existing password')
+          + ruleField('New password', 'new_password', '', 'password', 'required minlength="8" autocomplete="new-password"', 'Minimum 8 characters')
+          + '</div><button class="btn btn-primary" type="submit">Update password</button></form>';
+      }
+      if (isAdmin) {
+        html += '<form data-feature-form="create-user"><h3>Create Local User</h3><div class="settings-grid">'
+          + ruleField('Username', 'username', '', 'text', 'required minlength="2" maxlength="64" placeholder="e.g. analyst"', '2-64 characters (letters, numbers, _, ., @, -)')
+          + ruleField('Email (optional)', 'email', '', 'email', 'maxlength="160" placeholder="e.g. analyst@example.com"', 'Optional contact address')
+          + ruleField('Password', 'password', '', 'password', 'required minlength="8" autocomplete="new-password"', 'Minimum 8 characters; hashed securely')
+          + ruleSelect('Role', 'role', 'viewer', ['viewer', 'admin'], '', 'Admins can manage users; viewers have read/analyst access')
+          + '</div><button class="btn btn-primary" type="submit">Create user</button></form><h3>User Accounts</h3><div class="rules-list">'
+          + RULES.users.map(u => '<div class="rule-item"><b>' + esc(u.username) + '</b> \u00b7 <code>' + esc(u.auth_provider)
+            + '</code> \u00b7 ' + esc(u.role) + ' \u00b7 ' + (u.is_active ? 'Active' : 'Disabled')
+            + (u.email ? ' \u00b7 ' + esc(u.email) : '')
+            + '<p class="sub">Created: ' + esc(u.created_at) + (u.last_login ? ' \u00b7 Last login: ' + esc(u.last_login) : '') + '</p>'
+            + '<div class="toolbar">'
+            + featureButton(u.is_active ? 'Disable' : 'Enable', 'user-toggle-active', u.id)
+            + featureButton(u.role === 'admin' ? 'Make viewer' : 'Make admin', 'user-toggle-role', u.id)
+            + (u.auth_provider === 'local' ? featureButton('Reset password', 'user-reset-pw', u.id) : '')
+            + featureButton('Delete', 'user-delete', u.id)
+            + '</div></div>').join('') + '</div>';
+      }
+    }
   }
   $('#settings-body').innerHTML = html;
 }
@@ -5200,6 +5404,13 @@ async function submitFeatureForm(ev) {
     } else if (kind === 'mute-expiry') {
       const r = RULES.mutes.find(r=>r.id === Number(form.dataset.id));
       await api('/api/rules/suppressions/'+r.id, {method:'PATCH', body:{enabled:!!r.enabled,expires_at:expires}});
+    } else if (kind === 'change-password') {
+      await api('/api/auth/password', {method:'POST', body:{current_password:data.current_password, new_password:data.new_password}});
+      form.reset();
+      toast('Password updated.', 'success');
+      return;
+    } else if (kind === 'create-user') {
+      await api('/api/users', {method:'POST', body:{username:data.username, email:data.email || null, password:data.password, role:data.role}});
     } else if (kind === 'source') {
       await api('/api/monitored-sources/'+encodeURIComponent(form.dataset.id), {method:'PUT',
         body:{display_name:data.display_name, expected_interval_sec:Number(data.expected_interval_sec), enabled:form.elements.enabled.checked}});
@@ -5223,7 +5434,22 @@ function handleFeatureButton(button) {
         RULES[labels ? 'labels' : 'inventory'].find(r=>r.id === id));
       return;
     }
-    if (action === 'mute-toggle') {
+    if (action === 'user-toggle-active') {
+      const u = RULES.users.find(x => x.id === id);
+      if (u) await api('/api/users/' + id, {method:'PATCH', body:{is_active:!u.is_active}});
+    } else if (action === 'user-toggle-role') {
+      const u = RULES.users.find(x => x.id === id);
+      if (u) await api('/api/users/' + id, {method:'PATCH', body:{role:u.role === 'admin' ? 'viewer' : 'admin'}});
+    } else if (action === 'user-reset-pw') {
+      const pw = window.prompt('Enter a new password (minimum 8 characters):');
+      if (!pw) return;
+      if (pw.length < 8) throw new Error('Password must be at least 8 characters.');
+      await api('/api/users/' + id, {method:'PATCH', body:{password:pw}});
+      toast('User password updated.', 'success'); return;
+    } else if (action === 'user-delete') {
+      if (!window.confirm('Delete this user account?')) return;
+      await api('/api/users/' + id, {method:'DELETE'});
+    } else if (action === 'mute-toggle') {
       const r = RULES.mutes.find(r=>r.id === id);
       await api('/api/rules/suppressions/'+id, {method:'PATCH',body:{enabled:!r.enabled,expires_at:r.expires_at}});
     } else if (action.endsWith('-delete')) {
@@ -5377,7 +5603,25 @@ function onClick(ev) {
     case 'blocks-refresh': refreshBlocks(); break;
     case 'block-pivot': $('#blocks-dlg').close(); pivotIp(el.dataset.ip); break;
     case 'fw-tab': setFwTab(el.dataset.tab); break;
+    case 'fw-clear-filter':
+      S.blocks.q = '';
+      S.blocks.sort = 'newest';
+      $('#fw-search').value = '';
+      $('#fw-sort').value = 'newest';
+      renderFwBox();
+      break;
+    case 'chat-width': {
+      const grid = $('.dashboard-grid');
+      const cur = parseInt((grid.style.getPropertyValue('--chat-w') || '310'), 10);
+      const next = cur >= 420 ? 310 : 480;
+      grid.style.setProperty('--chat-w', next + 'px');
+      try { localStorage.setItem('apex-ai-network-analyzer.chat-width', String(next)); } catch (_) {}
+      break;
+    }
     case 'opnsense-ping': pingOpnsense(el); break;
+    case 'logout':
+      fetch('/auth/logout', {method:'POST'}).finally(() => { window.location.href = '/login'; });
+      break;
     case 'ip': pivotIp(el.dataset.ip); break;
     case 'device-filter': filterDevice(el.dataset.label); break;
     case 'fu-chip': askFollowup(Number(el.dataset.id), el.dataset.q); break;
@@ -5435,7 +5679,8 @@ function onClick(ev) {
         .then(data => { toast('Resolved ' + fmtNum(data.resolved) + ' auto-blocked finding(s).','ok'); reloadFeed(); refreshStats(); })
         .catch(err => toast('Could not resolve auto-blocked findings: ' + err.message,'err'));
       break;
-    case 'jump-log': jumpToLog(Number(el.dataset.id)); break;
+    case 'jump-log': jumpToLog(Number(el.dataset.id), { pauseRefresh: Boolean(el.closest && el.closest('#chat-body')) }); break;
+    case 'resume-refresh': resumeRefresh(); break;
     case 'chat-action': chatAction(el.dataset.action); break;
     case 'assets-refresh': loadAssets(); break;
     case 'asset-ack': ackAsset(el.dataset.mac); break;
@@ -5535,12 +5780,26 @@ function bind() {
     resetFeed();
   });
   const world = $('#world-map');
+  let wheelRenderTimer = 0;
   world.addEventListener('wheel', (ev) => {
     ev.preventDefault();
     const r = world.getBoundingClientRect();
     const ax = (ev.clientX - r.left) * (1000 / r.width);
     const ay = (ev.clientY - r.top) * (500 / r.height);
-    zoomMap(ev.deltaY < 0 ? 1.25 : 0.8, ax, ay);
+    const oldScale = S.map.scale;
+    const newScale = Math.min(24, Math.max(1, oldScale * (ev.deltaY < 0 ? 1.25 : 0.8)));
+    if (newScale === oldScale) return;
+    const ratio = newScale / oldScale;
+    S.map.x = ax - 500 - (ax - 500 - S.map.x) * ratio;
+    S.map.y = ay - 250 - (ay - 250 - S.map.y) * ratio;
+    S.map.scale = newScale;
+    if (newScale === 1) { S.map.x = 0; S.map.y = 0; }
+    $('#map-zoom-level').textContent = S.map.scale.toFixed(1) + '\u00d7';
+    const layer = $('#map-layer', world);
+    if (layer) layer.setAttribute('transform','translate(' + S.map.x + ' ' + S.map.y + ') translate(500 250) scale('
+      + S.map.scale + ') translate(-500 -250)');
+    clearTimeout(wheelRenderTimer);
+    wheelRenderTimer = setTimeout(renderMap, 90);
   }, {passive:false});
   world.addEventListener('keydown', (ev) => {
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('[data-map-country],[data-map-ip],[data-cluster-lat]')) {
@@ -5565,7 +5824,10 @@ function bind() {
     if (layer) layer.setAttribute('transform','translate(' + S.map.x + ' ' + S.map.y + ') translate(500 250) scale('
       + S.map.scale + ') translate(-500 -250)');
   });
-  world.addEventListener('pointerup', () => { drag = null; });
+  world.addEventListener('pointerup', () => {
+    if (drag && S.map.dragMoved && S.map.scale > 1.15) renderMap();
+    drag = null;
+  });
   const clearTrace = () => {
     world.classList.remove('tracing');
     for (const el of $$('.traced', world)) el.classList.remove('traced');
@@ -5623,6 +5885,7 @@ function bind() {
     if (Array.from(refreshSelect.options).some((opt) => opt.value === saved)) refreshSelect.value = saved;
   } catch (err) { console.warn('Could not read the auto-refresh preference.', err); }
   refreshSelect.addEventListener('change', () => {
+    if (refreshDelay() > 0) { S.pausedRefreshFrom = ''; $('#refresh-paused-banner').hidden = true; }
     schedule();
     renderLive();
     try { localStorage.setItem(REFRESH_STORE, refreshSelect.value); }
@@ -5720,6 +5983,35 @@ function bind() {
   });
   blocksDlg.addEventListener('close', () => { S.blocks.note = null; });
 
+  $('#fw-search').addEventListener('input', (ev) => { S.blocks.q = ev.target.value; renderFwBox(); });
+  $('#fw-sort').addEventListener('change', (ev) => { S.blocks.sort = ev.target.value; renderFwBox(); });
+
+  const grid = $('.dashboard-grid');
+  try {
+    const savedW = parseInt(localStorage.getItem('apex-ai-network-analyzer.chat-width') || '', 10);
+    if (savedW >= 260 && savedW <= 680) grid.style.setProperty('--chat-w', savedW + 'px');
+  } catch (_) {}
+  const resizer = $('#chat-resizer');
+  let chatDrag = null;
+  resizer.addEventListener('pointerdown', (ev) => {
+    const curW = parseInt(grid.style.getPropertyValue('--chat-w') || '310', 10);
+    chatDrag = { x: ev.clientX, w: Number.isFinite(curW) ? curW : 310 };
+    resizer.classList.add('dragging');
+    resizer.setPointerCapture(ev.pointerId);
+    ev.preventDefault();
+  });
+  resizer.addEventListener('pointermove', (ev) => {
+    if (!chatDrag) return;
+    const next = Math.min(680, Math.max(260, Math.round(chatDrag.w + (chatDrag.x - ev.clientX))));
+    grid.style.setProperty('--chat-w', next + 'px');
+  });
+  resizer.addEventListener('pointerup', () => {
+    if (!chatDrag) return;
+    chatDrag = null;
+    resizer.classList.remove('dragging');
+    try { localStorage.setItem('apex-ai-network-analyzer.chat-width', String(parseInt(grid.style.getPropertyValue('--chat-w') || '310', 10))); } catch (_) {}
+  });
+
   document.addEventListener('visibilitychange', () => {
     renderLive();
     if (document.hidden) clearTimeout(pollTimer);
@@ -5738,9 +6030,18 @@ function tick() {
   }
 }
 
+function renderAuthPill() {
+  const pill = $('#auth-user-pill');
+  const auth = BOOT.auth || {};
+  const show = !!(auth.auth_enabled && auth.user);
+  pill.hidden = !show;
+  if (show) $('#auth-user-name').textContent = auth.user.username + ' (' + auth.user.role + ')';
+}
+
 function init() {
   loadChat();
   bind();
+  renderAuthPill();
   syncControls();
   renderCatTabs();
   renderChat();
